@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL WARRIOR</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#111426;
+ color:white;
+ font-family:Arial;
+ text-align:center;
+}
+
+h1{
+ color:#ffcb72;
+ letter-spacing:3px;
+ margin:18px;
+ text-shadow:0 3px 10px #000;
+}
+
+p{color:#c5c5dc}
+
+canvas{
+ width:96%;
+ max-width:900px;
+ border:3px solid #eebd69;
+ border-radius:10px;
+ image-rendering:pixelated;
+ background:#292d4d;
+}
+
+.controls{
+ display:flex;
+ justify-content:center;
+ gap:12px;
+ margin:18px;
+}
+
+button{
+ background:#eebd69;
+ color:#22243b;
+ border:0;
+ border-radius:12px;
+ padding:17px 20px;
+ font-size:23px;
+ font-weight:bold;
+ touch-action:none;
+ user-select:none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚔ PIXEL WARRIOR</h1>
+<p>THE ADVENTURE BEGINS</p>
+
+<canvas id="game" width="800" height="450"></canvas>
+
+<div class="controls">
+<button id="left">◀</button>
+<button id="jump">⬆</button>
+<button id="right">▶</button>
+<button id="attack">⚔</button>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let player={
+ x:100,y:330,w:40,h:50,
+ vx:0,vy:0,speed:4,
+ jumping:false,facing:1,
+ attacking:0,walk:0
+};
+
+let keys={left:false,right:false};
+
+function drawWorld(){
+
+ // Sky
+ let sky=ctx.createLinearGradient(0,0,0,450);
+ sky.addColorStop(0,"#17264f");
+ sky.addColorStop(.5,"#76517d");
+ sky.addColorStop(1,"#f49a68");
+ ctx.fillStyle=sky;
+ ctx.fillRect(0,0,800,450);
+
+ // Stars
+ ctx.fillStyle="#fff1c7";
+ for(let i=0;i<45;i++){
+  let sx=(i*137+31)%800;
+  let sy=(i*67+13)%190;
+  ctx.fillRect(sx,sy,2,2);
+ }
+
+ // Sun
+ ctx.fillStyle="#ffdb91";
+ ctx.fillRect(620,75,75,75);
+
+ // Mountains
+ ctx.fillStyle="#42436c";
+ ctx.beginPath();
+ ctx.moveTo(0,300);
+ ctx.lineTo(130,125);
+ ctx.lineTo(220,230);
+ ctx.lineTo(350,95);
+ ctx.lineTo(510,280);
+ ctx.lineTo(660,130);
+ ctx.lineTo(800,280);
+ ctx.lineTo(800,390);
+ ctx.lineTo(0,390);
+ ctx.fill();
+
+ // Castle
+ ctx.fillStyle="#292d4d";
+ ctx.fillRect(350,205,105,125);
+ ctx.fillRect(335,190,25,140);
+ ctx.fillRect(445,185,25,145);
+
+ ctx.fillStyle="#202640";
+ ctx.fillRect(330,175,35,20);
+ ctx.fillRect(440,170,35,20);
+ ctx.fillRect(375,180,55,25);
+
+ // Castle windows
+ ctx.fillStyle="#ffbd75";
+ ctx.fillRect(370,235,12,22);
+ ctx.fillRect(420,235,12,22);
+ ctx.fillRect(395,270,15,35);
+
+ // Forest
+ ctx.fillStyle="#273d48";
+ for(let i=0;i<800;i+=55){
+  ctx.fillRect(i,300,12,80);
+  ctx.fillRect(i-15,280,42,35);
+  ctx.fillRect(i-8,265,28,20);
+ }
+
+ // Ruined building
+ ctx.fillStyle="#48405a";
+ ctx.fillRect(25,275,100,105);
+ ctx.fillRect(15,265,40,15);
+ ctx.fillRect(95,245,35,20);
+
+ ctx.fillStyle="#f3b17d";
+ ctx.fillRect(48,305,15,25);
+ ctx.fillRect(90,310,13,30);
+
+ // Ground
+ ctx.fillStyle="#34533e";
+ ctx.fillRect(0,380,800,70);
+
+ ctx.fillStyle="#6c9950";
+ ctx.fillRect(0,380,800,8);
+
+ ctx.fillStyle="#694536";
+ ctx.fillRect(0,395,800,55);
+
+ // Dirt details
+ ctx.fillStyle="#49332f";
+ for(let i=0;i<800;i+=45){
+  ctx.fillRect(i,410+(i%3)*5,15,4);
+  ctx.fillRect(i+20,435,8,4);
+ }
+
+ // Grass
+ ctx.fillStyle="#9abd60";
+ for(let i=10;i<800;i+=35){
+  ctx.fillRect(i,374,4,8);
+  ctx.fillRect(i+5,377,4,5);
+ }
+
+ // Rocks
+ ctx.fillStyle="#aaa0a0";
+ ctx.fillRect(170,372,12,8);
+ ctx.fillRect(600,373,16,7);
+}
+
+function drawPlayer(){
+
+ ctx.save();
+
+ const x=Math.round(player.x);
+ const y=Math.round(player.y);
+
+ if(player.facing===-1){
+  ctx.translate(x*2+player.w,0);
+  ctx.scale(-1,1);
+ }
+
+ let walking=Math.abs(player.vx)>0?
+ Math.sin(player.walk)*3:0;
+
+ // Shadow
+ ctx.fillStyle="#25213b";
+ ctx.fillRect(x+2,y+48,34,5);
+
+ // Legs
+ ctx.fillStyle="#252d50";
+ ctx.fillRect(x+7,y+35+walking,9,13);
+ ctx.fillRect(x+22,y+35-walking,9,13);
+
+ // Boots
+ ctx.fillStyle="#33251e";
+ ctx.fillRect(x+3,y+44+walking,14,6);
+ ctx.fillRect(x+21,y+44-walking,14,6);
+
+ // Armor
+ ctx.fillStyle="#247b9c";
+ ctx.fillRect(x+6,y+17,25,21);
+
+ ctx.fillStyle="#55c4d9";
+ ctx.fillRect(x+10,y+20,17,4);
+
+ // Arms
+ ctx.fillStyle="#e9ad78";
+ ctx.fillRect(x+1,y+20,7,17);
+ ctx.fillRect(x+29,y+20,7,17);
+
+ // Head
+ ctx.fillStyle="#e9ad78";
+ ctx.fillRect(x+8,y+3,21,17);
+
+ // Hair
+ ctx.fillStyle="#302019";
+ ctx.fillRect(x+6,y,25,8);
+ ctx.fillRect(x+5,y+5,5,8);
+
+ // Headband
+ ctx.fillStyle="#d94343";
+ ctx.fillRect(x+8,y+5,21,3);
+
+ // Eye
+ ctx.fillStyle="#211b1b";
+ ctx.fillRect(x+23,y+10,3,3);
+
+ // Sword
+ ctx.fillStyle="#dce8f0";
+
+ if(player.attacking>0){
+  ctx.save();
+  ctx.translate(x+34,y+30);
+  ctx.rotate(-.9);
+  ctx.fillRect(0,-22,5,30);
+  ctx.fillStyle="#e4ad42";
+  ctx.fillRect(-3,2,11,4);
+  ctx.restore();
+ }else{
+  ctx.fillRect(x+34,y+20,4,23);
+  ctx.fillStyle="#e4ad42";
+  ctx.fillRect(x+31,y+38,10,4);
+ }
+
+ ctx.restore();
+}
+
+function update(){
+
+ player.vx=0;
+
+ if(keys.left){
+  player.vx=-player.speed;
+  player.facing=-1;
+ }
+
+ if(keys.right){
+  player.vx=player.speed;
+  player.facing=1;
+ }
+
+ player.x+=player.vx;
+ player.y+=player.vy;
+
+ if(player.vx!==0)player.walk+=.2;
+
+ player.vy+=.6;
+
+ if(player.y+player.h>=380){
+  player.y=380-player.h;
+  player.vy=0;
+  player.jumping=false;
+ }
+
+ player.x=Math.max(0,Math.min(760,player.x));
+
+ if(player.attacking>0)player.attacking--;
+}
+
+function jump(){
+ if(!player.jumping){
+  player.vy=-12;
+  player.jumping=true;
+ }
+}
+
+function attack(){
+ player.attacking=12;
+}
+
+function control(button,key){
+
+ const el=document.getElementById(button);
+
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  keys[key]=true;
+ });
+
+ ["pointerup","pointercancel","pointerleave"]
+ .forEach(event=>{
+  el.addEventListener(event,()=>{
+   keys[key]=false;
+  });
+ });
+}
+
+control("left","left");
+control("right","right");
+
+document.getElementById("jump")
+.addEventListener("pointerdown",jump);
+
+document.getElementById("attack")
+.addEventListener("pointerdown",attack);
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft")keys.left=true;
+ if(e.key==="ArrowRight")keys.right=true;
+ if(e.key===" "||e.key==="ArrowUp")jump();
+ if(e.key==="x")attack();
+});
+
+document.addEventListener("keyup",e=>{
+ if(e.key==="ArrowLeft")keys.left=false;
+ if(e.key==="ArrowRight")keys.right=false;
+});
+
+function loop(){
+ update();
+ drawWorld();
+ drawPlayer();
+ requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html>
