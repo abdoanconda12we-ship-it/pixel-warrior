@@ -2,1092 +2,156 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>CAVE ECHO — Pixel Action Platformer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>CAVE ECHO — Enhanced Edition</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-  html, body {
-    width: 100%; height: 100%;
-    background: #090b10;
-    color: #e8eef7;
-    font-family: "Courier New", monospace;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  #game-wrap {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #090b10;
-  }
-  canvas#game {
-    width: 100%;
-    height: 100%;
-    max-width: 177.78vh;
-    max-height: 56.25vw;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
-    background: #0d111a;
-    border: 2px solid #243047;
-  }
-  /* Touch Controls */
-  #touch-ui {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 20;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    padding: 14px 18px;
-  }
-  .pad-group {
-    pointer-events: auto;
-    display: flex;
-    gap: 10px;
-    align-items: flex-end;
-  }
-  #dpad {
-    position: relative;
-    width: 156px;
-    height: 156px;
-    touch-action: none;
-  }
-  .d-btn {
-    position: absolute;
-    width: 52px;
-    height: 52px;
-    border-radius: 10px;
-    background: rgba(24, 34, 52, 0.78);
-    border: 2px solid rgba(130, 175, 235, 0.55);
-    color: #eef5ff;
-    font-weight: bold;
-    font-size: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .d-btn.active {
-    background: rgba(68, 152, 255, 0.88);
-    border-color: #ffffff;
-    transform: scale(0.96);
-  }
-  #btn-up    { left: 52px; top: 0; }
-  #btn-down  { left: 52px; bottom: 0; }
-  #btn-left  { left: 0; top: 52px; }
-  #btn-right { right: 0; top: 52px; }
-
-  #action-pad {
-    pointer-events: auto;
-    display: grid;
-    grid-template-columns: repeat(2, 64px);
-    grid-template-rows: repeat(2, 64px);
-    gap: 10px;
-  }
-  .a-btn {
-    border-radius: 14px;
-    background: rgba(28, 36, 54, 0.82);
-    border: 2px solid rgba(160, 195, 240, 0.55);
-    color: #fff;
-    font-family: "Courier New", monospace;
-    font-weight: bold;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    touch-action: none;
-  }
-  .a-btn.active {
-    background: rgba(235, 110, 65, 0.92);
-    border-color: #fff;
-    transform: scale(0.95);
-  }
-  #btn-jump { background: rgba(45, 130, 95, 0.82); }
-  #btn-fire { background: rgba(185, 65, 55, 0.82); }
-  #btn-wpn  { background: rgba(70, 95, 165, 0.82); }
-  #btn-act  { background: rgba(165, 130, 45, 0.82); }
-
-  #top-bar {
-    position: fixed;
-    top: 8px;
-    right: 12px;
-    z-index: 30;
-    display: flex;
-    gap: 8px;
-  }
-  .mini-btn {
-    background: rgba(16, 22, 34, 0.85);
-    color: #d9e6f8;
-    border: 1px solid #48628a;
-    border-radius: 6px;
-    padding: 5px 10px;
-    font-size: 11px;
-    font-family: "Courier New", monospace;
-    cursor: pointer;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    #touch-ui { opacity: 0.45; }
-    #touch-ui:hover { opacity: 0.9; }
-  }
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#070b13;color:#edf5ff;font-family:monospace}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#17243a,#05070c 75%)}
+canvas{display:block;width:min(100vw,177.777vh);height:min(56.25vw,100vh);aspect-ratio:16/9;background:#101827;image-rendering:pixelated;box-shadow:0 0 50px #000;border:1px solid #334967}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:5}
+.hudbox{background:#07111ddd;border:1px solid #56708e;border-radius:8px;padding:7px 10px;font-size:clamp(9px,1.5vw,13px);text-shadow:1px 2px #000;box-shadow:0 3px 12px #0008}
+#top{position:fixed;right:10px;top:58px;display:flex;gap:7px;z-index:8}
+button{font: bold 12px monospace;color:#eaf5ff;background:#14243bdb;border:1px solid #7895b8;border-radius:7px;padding:8px 11px}
+#touch{position:fixed;inset:0;display:flex;justify-content:space-between;align-items:flex-end;padding:12px 15px;pointer-events:none;z-index:7}
+.group{display:flex;gap:9px;align-items:flex-end;pointer-events:auto}
+#pad{width:clamp(116px,23vw,170px);height:clamp(116px,23vw,170px);position:relative;touch-action:none}
+.key{position:absolute;width:33%;height:33%;display:grid;place-items:center;border-radius:12px;color:white;background:#172c4cce;border:2px solid #8eb5e877;font-weight:bold;font-size:clamp(15px,3vw,22px);touch-action:none}
+#up{left:33%;top:0}#left{left:0;top:33%}#right{right:0;top:33%}#down{left:33%;bottom:0}
+.key.active,.act.active{background:#347fc9;border-color:white;transform:scale(.95)}
+#actions{display:grid;grid-template-columns:repeat(2,clamp(48px,10vw,70px));grid-template-rows:repeat(2,clamp(48px,10vw,70px));gap:7px}
+.act{border-radius:14px;background:#172c4cdb;border:2px solid #8eb5e877;color:white;font-size:clamp(9px,1.5vw,12px);font-weight:bold;touch-action:none}
+#jump{background:#176b52dd}#fire{background:#9c3b38dd}#swap{background:#344f91dd}#act{background:#866426dd}
+#hint{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:#c9d9ed;background:#07111dbb;padding:5px 9px;border-radius:5px;pointer-events:none;z-index:6}
+@media(hover:hover) and (pointer:fine){#touch{opacity:.55}#touch:hover{opacity:1}}
+@media(orientation:portrait){#hint:after{content:" • Rotate your phone for the best experience"}}
 </style>
 </head>
 <body>
-<div id="game-wrap">
-  <canvas id="game" width="480" height="270"></canvas>
+<div id="wrap"><canvas id="game" width="960" height="540"></canvas></div>
+<div id="hud"><div class="hudbox" id="stats">CAVE ECHO</div><div class="hudbox" id="weapon">POLAR STAR</div></div>
+<div id="top"><button id="mute">SFX: ON</button><button id="restart">RESTART</button></div>
+<div id="touch">
+ <div class="group"><div id="pad">
+  <div class="key" id="up" data-dir="up">▲</div><div class="key" id="left" data-dir="left">◀</div><div class="key" id="right" data-dir="right">▶</div><div class="key" id="down" data-dir="down">▼</div>
+ </div></div>
+ <div class="group"><div id="actions">
+  <button class="act" id="swap">WPN</button><button class="act" id="act">ACT</button><button class="act" id="jump">JUMP</button><button class="act" id="fire">FIRE</button>
+ </div></div>
 </div>
-
-<div id="top-bar">
-  <button class="mini-btn" id="btn-mute">SFX: ON</button>
-  <button class="mini-btn" id="btn-restart">RESTART</button>
-</div>
-
-<div id="touch-ui">
-  <div class="pad-group">
-    <div id="dpad">
-      <div class="d-btn" data-dir="up" id="btn-up">▲</div>
-      <div class="d-btn" data-dir="left" id="btn-left">◀</div>
-      <div class="d-btn" data-dir="right" id="btn-right">▶</div>
-      <div class="d-btn" data-dir="down" id="btn-down">▼</div>
-    </div>
-  </div>
-  <div class="pad-group">
-    <div id="action-pad">
-      <div class="a-btn" id="btn-wpn">WPN</div>
-      <div class="a-btn" id="btn-act">ACT</div>
-      <div class="a-btn" id="btn-jump">JUMP</div>
-      <div class="a-btn" id="btn-fire">FIRE</div>
-    </div>
-  </div>
-</div>
-
+<div id="hint">MOVE • JUMP • FIRE • ACT / E</div>
 <script>
-(() => {
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
-  const W = 480, H = 270, TILE = 16;
-
-  // --- 8-bit Web Audio ---
-  let audioCtx = null, muted = false;
-  function ensureAudio() {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-  }
-  function beep(freq, dur, type = 'square', vol = 0.06, slide = 0) {
-    if (muted || !audioCtx) return;
-    const t = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
-    gain.gain.setValueAtTime(vol, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(t); osc.stop(t + dur);
-  }
-  const sfx = {
-    jump: () => beep(260, 0.11, 'square', 0.05, 220),
-    shoot: (w) => w === 'mg' ? beep(620, 0.05, 'sawtooth', 0.04, -180)
-                 : w === 'fb' ? beep(220, 0.12, 'triangle', 0.06, -90)
-                 : beep(520, 0.07, 'square', 0.05, -240),
-    hit: () => beep(160, 0.08, 'square', 0.06, -80),
-    hurt: () => beep(130, 0.22, 'sawtooth', 0.08, -70),
-    pickup: () => { beep(520, 0.08, 'square', 0.06); setTimeout(() => beep(780, 0.12, 'square', 0.06), 75); },
-    talk: () => beep(440, 0.04, 'square', 0.03)
-  };
-
-  // --- Offscreen Pixel Sprite Atlas ---
-  const PAL = {
-    '.': null,
-    'w': '#f5f8ff',
-    'r': '#e63946',
-    'd': '#1d2738',
-    'b': '#3b6ea5',
-    's': '#f2c39b',
-    'g': '#49c58d',
-    'y': '#ffd166',
-    'p': '#b565ff',
-    'k': '#0f131c',
-    'c': '#5ce1e6'
-  };
-  function makeSprite(rows, scale = 1) {
-    const h = rows.length, w = rows[0].length;
-    const c = document.createElement('canvas');
-    c.width = w * scale; c.height = h * scale;
-    const g = c.getContext('2d');
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const col = PAL[rows[y][x]];
-        if (col) { g.fillStyle = col; g.fillRect(x * scale, y * scale, scale, scale); }
-      }
-    }
-    return c;
-  }
-  const SPR = {
-    hero: makeSprite([
-      '..wwwwww..',
-      '.wwwwwwww.',
-      'rrrrrrrrrr',
-      '.dssssssd.',
-      '.dksddskd.',
-      '..ssssss..',
-      '.bbbbbbbb.',
-      'rbbbbbbbbr',
-      '.bbbbbbbb.',
-      '..dd..dd..',
-      '..dd..dd..'
-    ]),
-    critter: makeSprite([
-      '..gggg..',
-      '.gggggg.',
-      'ggkggkgg',
-      'gggggggg',
-      'dd.gg.dd'
-    ]),
-    bat: makeSprite([
-      'r..dd..r',
-      'rrddddrr',
-      '.dkddkd.',
-      '..dddd..'
-    ]),
-    mine: makeSprite([
-      '..r..',
-      '.rkr.',
-      'rkkk r'.replace(' ', 'k'),
-      '.rkr.',
-      '..r..'
-    ]),
-    chest: makeSprite([
-      'yyyyyyyy',
-      'yddyyddy',
-      'yyyyyyyy',
-      'dddddddd',
-      'dddddddd'
-    ]),
-    heal: makeSprite([
-      '...cc...',
-      '..cccc..',
-      'cccccccc',
-      '..cccc..',
-      '...cc...'
-    ]),
-    npc: makeSprite([
-      '..gggg..',
-      '.gsssg..',
-      '.gkskg..',
-      '.ggggg..',
-      '..dd.dd.'
-    ]),
-    lyra: makeSprite([
-      '..pppp..',
-      '.pssssp.',
-      '.pksskp.',
-      '.pppppp.',
-      '..dd.dd.'
-    ]),
-    vex: makeSprite([
-      '..rrrr..',
-      '.rddddr.',
-      '.ryddyr.',
-      '.rrrrrr.',
-      '..kk.kk.'
-    ])
-  };
-
-  // --- Weapons Config ---
-  const WEAPONS = {
-    polar: { name: 'POLAR STAR', color: '#5ce1e6', rate: 0.16, speed: 340, dmg: [2, 3, 5] },
-    fb:    { name: 'FIREBALL',   color: '#ff8c42', rate: 0.28, speed: 170, dmg: [3, 5, 7] },
-    mg:    { name: 'MACHINE GUN',color: '#ffd166', rate: 0.08, speed: 310, dmg: [1, 2, 3] }
-  };
-
-  // --- Chapters (Tilemaps: # solid, ^ spike/mine, C chest, H heal, D door, N npc, L lyra, V vex, P portal) ---
-  const CHAPTERS = [
-    {
-      name: 'CH.1 FIRST CAVE',
-      wall: '#2b3a55', brick: '#1d273b', bg: '#0c121e',
-      spawn: [2, 10],
-      chestItem: 'polar',
-      map: [
-        '##############################',
-        '#............................#',
-        '#............................#',
-        '#............C...............#',
-        '#..........#####.............#',
-        '#............................#',
-        '#..................H.........#',
-        '#................#####.......#',
-        '#............................#',
-        '#.......###..................#',
-        '#.....................N....D.#',
-        '#########^^########^^#########',
-        '##############################'
-      ],
-      enemies: [
-        { type: 'critter', x: 14*16, y: 10*16 },
-        { type: 'bat',     x: 20*16, y: 5*16 },
-        { type: 'critter', x: 24*16, y: 10*16 }
-      ]
-    },
-    {
-      name: 'CH.2 SAND ZONE',
-      wall: '#8c6239', brick: '#694726', bg: '#1e150c',
-      spawn: [2, 10],
-      chestItem: 'fb',
-      map: [
-        '##############################',
-        '#............................#',
-        '#.....C......................#',
-        '#....#####...................#',
-        '#............................#',
-        '#..............L.............#',
-        '#............#####...........#',
-        '#............................#',
-        '#.......................V..D.#',
-        '#........###..........########',
-        '#............................#',
-        '######^^###########^^#########',
-        '##############################'
-      ],
-      enemies: [
-        { type: 'critter', x: 10*16, y: 10*16 },
-        { type: 'bat',     x: 16*16, y: 4*16 },
-        { type: 'bat',     x: 22*16, y: 5*16 }
-      ]
-    },
-    {
-      name: 'CH.3 CORE CHAMBER',
-      wall: '#6e2334', brick: '#471521', bg: '#17070c',
-      spawn: [2, 10],
-      chestItem: 'mg',
-      boss: { name: 'CORE GUARDIAN', hp: 130, maxHp: 130, x: 24*16, y: 8*16, isTrue: false },
-      map: [
-        '##############################',
-        '#............................#',
-        '#............C...............#',
-        '#..........#####.............#',
-        '#............................#',
-        '#......###.......###.........#',
-        '#............................#',
-        '#............................#',
-        '#............................#',
-        '#............................#',
-        '#..................P.........#',
-        '##############################',
-        '##############################'
-      ],
-      enemies: [
-        { type: 'bat', x: 12*16, y: 5*16 },
-        { type: 'critter', x: 17*16, y: 10*16 }
-      ]
-    },
-    {
-      name: 'CH.4 BLOOD SANCTUM',
-      wall: '#9b1c31', brick: '#590d1b', bg: '#120308',
-      spawn: [2, 10],
-      chestItem: null,
-      boss: { name: 'CORE OVERLORD', hp: 210, maxHp: 210, x: 24*16, y: 7*16, isTrue: true },
-      map: [
-        '##############################',
-        '#............................#',
-        '#.......###.......###........#',
-        '#............................#',
-        '#............H...............#',
-        '#..........#####.............#',
-        '#............................#',
-        '#............................#',
-        '#............................#',
-        '#............................#',
-        '#............................#',
-        '######^^###########^^#########',
-        '##############################'
-      ],
-      enemies: [
-        { type: 'bat', x: 10*16, y: 4*16 },
-        { type: 'bat', x: 18*16, y: 4*16 },
-        { type: 'critter', x: 15*16, y: 10*16 }
-      ]
-    }
-  ];
-
-  // --- Game State ---
-  let state = 'title'; // title, play, dialogue, ending, gameover
-  let endingType = null; // BAD, NORMAL, TRUE
-  let chapterIdx = 0;
-  let savedLyra = false;
-  let portalOpen = false;
-  let bannerText = '', bannerTimer = 0;
-
-  const player = {
-    x: 40, y: 140, w: 10, h: 11,
-    vx: 0, vy: 0, facing: 1, aimY: 0,
-    onGround: false, hp: 20, maxHp: 20, inv: 0,
-    unlocked: ['polar'],
-    wpnIdx: 0,
-    xp: { polar: 0, fb: 0, mg: 0 },
-    fireCooldown: 0,
-    scarfX: 40, scarfY: 144
-  };
-
-  let mapGrid = [], entities = [], bullets = [], enemyBullets = [], gems = [], particles = [], boss = null, camX = 0;
-
-  // Dialogue state
-  let dlg = null; // { speaker, text, shown, timer, choices, onDone }
-
-  function currentWeapon() { return player.unlocked[player.wpnIdx] || 'polar'; }
-  function weaponLevel(w) { const x = player.xp[w] || 0; return x >= 24 ? 3 : x >= 10 ? 2 : 1; }
-
-  function showBanner(msg) { bannerText = msg; bannerTimer = 2.4; }
-
-  function startDialogue(speaker, text, choices = null, onDone = null) {
-    dlg = { speaker, text, shown: 0, timer: 0, choices, choiceIdx: 0, onDone };
-    state = 'dialogue';
-  }
-
-  function loadChapter(idx, customSpawn = null) {
-    chapterIdx = idx;
-    const ch = CHAPTERS[idx];
-    mapGrid = ch.map.map(r => r.split(''));
-    entities = []; bullets = []; enemyBullets = []; gems = []; particles = []; boss = null;
-    portalOpen = false;
-
-    const [sx, sy] = customSpawn || ch.spawn;
-    player.x = sx * TILE; player.y = sy * TILE;
-    player.vx = 0; player.vy = 0; player.inv = 0.6;
-
-    for (let y = 0; y < mapGrid.length; y++) {
-      for (let x = 0; x < mapGrid[y].length; x++) {
-        const t = mapGrid[y][x];
-        if (t === 'C' && ch.chestItem) entities.push({ kind: 'chest', x: x*TILE+4, y: y*TILE+11, item: ch.chestItem, opened: false });
-        if (t === 'H') entities.push({ kind: 'heal', x: x*TILE+4, y: y*TILE+6 });
-        if (t === 'D') entities.push({ kind: 'door', x: x*TILE, y: y*TILE });
-        if (t === 'N') entities.push({ kind: 'npc', x: x*TILE+4, y: y*TILE+6 });
-        if (t === 'L') entities.push({ kind: 'lyra', x: x*TILE+4, y: y*TILE+6 });
-        if (t === 'V') entities.push({ kind: 'vex', x: x*TILE+4, y: y*TILE+6 });
-        if (t === 'P') entities.push({ kind: 'portal', x: x*TILE, y: y*TILE });
-      }
-    }
-
-    for (const e of ch.enemies) {
-      entities.push({ kind: 'enemy', type: e.type, x: e.x, y: e.y, vx: e.type === 'bat' ? 45 : 30, vy: 0, hp: e.type === 'bat' ? 8 : 10, dir: 1 });
-    }
-
-    if (ch.boss) {
-      boss = { ...ch.boss, vx: 0, vy: 0, cd: 1.0, phase: 0, flash: 0 };
-    }
-
-    showBanner(ch.name);
-  }
-
-  function resetGame() {
-    savedLyra = false;
-    endingType = null;
-    player.maxHp = 20;
-    player.hp = 20;
-    player.unlocked = ['polar'];
-    player.wpnIdx = 0;
-    player.xp = { polar: 0, fb: 0, mg: 0 };
-    loadChapter(0);
-    state = 'play';
-    startDialogue('KAEL', 'Where am I... no memories. Find a way out of this cave.');
-  }
-
-  // --- Input (Keyboard + Sliding D-Pad) ---
-  const keys = {};
-  const touch = { left: false, right: false, up: false, down: false, jump: false, fire: false };
-  let actJustPressed = false, wpnJustPressed = false;
-
-  window.addEventListener('keydown', (e) => {
-    ensureAudio();
-    const k = e.key.toLowerCase();
-    if (!keys[k]) {
-      if (k === 'x' || k === 'enter' || k === 'e') actJustPressed = true;
-      if (k === 'q' || k === 'tab') { e.preventDefault(); wpnJustPressed = true; }
-      if (k === '1' && player.unlocked[0]) player.wpnIdx = 0;
-      if (k === '2' && player.unlocked[1]) player.wpnIdx = 1;
-      if (k === '3' && player.unlocked[2]) player.wpnIdx = 2;
-    }
-    keys[k] = true;
-    if (state === 'title' && (k === 'enter' || k === ' ')) resetGame();
-  });
-  window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
-
-  // Sliding D-Pad
-  const dpad = document.getElementById('dpad');
-  const dBtns = {
-    left: document.getElementById('btn-left'),
-    right: document.getElementById('btn-right'),
-    up: document.getElementById('btn-up'),
-    down: document.getElementById('btn-down')
-  };
-  function updateDpadFromTouches(ev) {
-    touch.left = touch.right = touch.up = touch.down = false;
-    for (let i = 0; i < ev.touches.length; i++) {
-      const t = ev.touches[i];
-      const el = document.elementFromPoint(t.clientX, t.clientY);
-      const dir = el && el.dataset && el.dataset.dir;
-      if (dir && touch.hasOwnProperty(dir)) touch[dir] = true;
-    }
-    for (const d in dBtns) dBtns[d].classList.toggle('active', touch[d]);
-  }
-  ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(evt => {
-    dpad.addEventListener(evt, (e) => { e.preventDefault(); ensureAudio(); updateDpadFromTouches(e); }, { passive: false });
-  });
-
-  function bindActionBtn(id, onDown, onUp) {
-    const el = document.getElementById(id);
-    const down = (e) => { e.preventDefault(); ensureAudio(); el.classList.add('active'); onDown(); };
-    const up = (e) => { e.preventDefault(); el.classList.remove('active'); if (onUp) onUp(); };
-    el.addEventListener('touchstart', down, { passive: false });
-    el.addEventListener('touchend', up, { passive: false });
-    el.addEventListener('touchcancel', up, { passive: false });
-    el.addEventListener('mousedown', down);
-    window.addEventListener('mouseup', up);
-  }
-  bindActionBtn('btn-jump', () => { touch.jump = true; if (state === 'title') resetGame(); }, () => { touch.jump = false; });
-  bindActionBtn('btn-fire', () => { touch.fire = true; }, () => { touch.fire = false; });
-  bindActionBtn('btn-wpn',  () => { wpnJustPressed = true; });
-  bindActionBtn('btn-act',  () => { actJustPressed = true; });
-
-  document.getElementById('btn-mute').onclick = () => {
-    muted = !muted;
-    document.getElementById('btn-mute').textContent = muted ? 'SFX: OFF' : 'SFX: ON';
-  };
-  document.getElementById('btn-restart').onclick = () => { ensureAudio(); resetGame(); };
-
-  // --- Collision Helpers ---
-  function isSolid(tx, ty) {
-    if (ty < 0 || ty >= mapGrid.length || tx < 0 || tx >= mapGrid[0].length) return true;
-    return mapGrid[ty][tx] === '#';
-  }
-  function rectHitsSolid(x, y, w, h) {
-    const x0 = Math.floor(x / TILE), x1 = Math.floor((x + w - 0.01) / TILE);
-    const y0 = Math.floor(y / TILE), y1 = Math.floor((y + h - 0.01) / TILE);
-    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (isSolid(tx, ty)) return true;
-    return false;
-  }
-  function overlap(a, b) {
-    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-  }
-
-  function spawnParticles(x, y, color, count = 6) {
-    for (let i = 0; i < count; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 30 + Math.random() * 70;
-      particles.push({ x, y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd - 25, life: 0.35 + Math.random()*0.25, color });
-    }
-  }
-
-  function damagePlayer(dmg) {
-    if (player.inv > 0 || state !== 'play') return;
-    player.hp -= dmg;
-    player.inv = 1.0;
-    sfx.hurt();
-    spawnParticles(player.x + 5, player.y + 5, '#ff4d6d', 8);
-    const w = currentWeapon();
-    player.xp[w] = Math.max(0, (player.xp[w] || 0) - 6);
-    if (player.hp <= 0) { player.hp = 0; state = 'gameover'; }
-  }
-
-  function triggerEnding(type) {
-    endingType = type;
-    state = 'ending';
-    sfx.pickup();
-  }
-
-  function interact() {
-    if (state === 'dialogue') {
-      if (dlg.shown < dlg.text.length) {
-        dlg.shown = dlg.text.length;
-        return;
-      }
-      if (dlg.choices) {
-        const pick = dlg.choices[dlg.choiceIdx];
-        const cb = dlg.onDone;
-        dlg = null; state = 'play';
-        if (cb) cb(pick);
-        return;
-      }
-      const cb = dlg.onDone;
-      dlg = null; state = 'play';
-      if (cb) cb();
-      return;
-    }
-
-    if (state !== 'play') return;
-    const pBox = { x: player.x - 10, y: player.y - 8, w: player.w + 20, h: player.h + 16 };
-
-    for (const ent of entities) {
-      const eBox = { x: ent.x - 4, y: ent.y - 4, w: 20, h: 20 };
-      if (!overlap(pBox, eBox)) continue;
-
-      if (ent.kind === 'chest' && !ent.opened) {
-        ent.opened = true;
-        if (!player.unlocked.includes(ent.item)) player.unlocked.push(ent.item);
-        player.wpnIdx = player.unlocked.indexOf(ent.item);
-        sfx.pickup();
-        showBanner('GOT ' + WEAPONS[ent.item].name + '!');
-        startDialogue('CHEST', 'Found ' + WEAPONS[ent.item].name + '! Use WPN / Q / 1-3 to swap.');
-        return;
-      }
-      if (ent.kind === 'heal') {
-        player.hp = player.maxHp;
-        sfx.pickup();
-        showBanner('HP FULL');
-        return;
-      }
-      if (ent.kind === 'npc') {
-        startDialogue('ELDER', 'The floating island is destabilizing! Watch out for Lyra in the Sand Zone.');
-        return;
-      }
-      if (ent.kind === 'lyra' && !ent.done) {
-        startDialogue('LYRA', 'Kael... my core is cracked. Will you help me survive?', ['YES', 'NO'], (ans) => {
-          ent.done = true;
-          if (ans === 'YES') {
-            savedLyra = true;
-            player.maxHp += 6; player.hp = player.maxHp;
-            showBanner('ALLY: LYRA SAVED (+HP)');
-            startDialogue('LYRA', 'Thank you. I will stay with you to the end.');
-          } else {
-            startDialogue('LYRA', 'I understand... good luck.');
-          }
-        });
-        return;
-      }
-      if (ent.kind === 'vex') {
-        startDialogue('VEX', 'The island is doomed! Take the pod and escape with me right now.', ['YES', 'NO'], (ans) => {
-          if (ans === 'YES') {
-            triggerEnding('BAD');
-          } else {
-            startDialogue('VEX', 'Fool. Then face the Core alone.');
-          }
-        });
-        return;
-      }
-      if (ent.kind === 'door') {
-        loadChapter(chapterIdx + 1);
-        return;
-      }
-      if (ent.kind === 'portal' && portalOpen) {
-        loadChapter(3);
-        return;
-      }
-    }
-  }
-
-  // --- Update ---
-  function update(dt) {
-    if (bannerTimer > 0) bannerTimer -= dt;
-
-    if (state === 'dialogue') {
-      if (dlg) {
-        dlg.timer += dt;
-        if (dlg.timer > 0.025 && dlg.shown < dlg.text.length) {
-          dlg.timer = 0; dlg.shown++;
-          if (dlg.shown % 3 === 0) sfx.talk();
-        }
-        if (dlg.choices) {
-          if (keys['arrowup'] || keys['w'] || touch.up) dlg.choiceIdx = 0;
-          if (keys['arrowdown'] || keys['s'] || touch.down) dlg.choiceIdx = 1;
-        }
-      }
-      if (actJustPressed) { actJustPressed = false; interact(); }
-      wpnJustPressed = false;
-      return;
-    }
-
-    if (state !== 'play') {
-      if (actJustPressed) { actJustPressed = false; resetGame(); }
-      return;
-    }
-
-    if (wpnJustPressed) {
-      wpnJustPressed = false;
-      if (player.unlocked.length > 1) {
-        player.wpnIdx = (player.wpnIdx + 1) % player.unlocked.length;
-        showBanner(WEAPONS[currentWeapon()].name);
-      }
-    }
-    if (actJustPressed) { actJustPressed = false; interact(); }
-
-    // Movement
-    const left = keys['arrowleft'] || keys['a'] || touch.left;
-    const right = keys['arrowright'] || keys['d'] || touch.right;
-    const up = keys['arrowup'] || keys['w'] || touch.up;
-    const down = keys['arrowdown'] || keys['s'] || touch.down;
-    const jump = keys['z'] || keys[' '] || touch.jump;
-    const fire = keys['x'] || touch.fire;
-
-    player.aimY = up ? -1 : (down && !player.onGround ? 1 : 0);
-    const moveDir = (right ? 1 : 0) - (left ? 1 : 0);
-    if (moveDir !== 0) player.facing = moveDir;
-
-    const targetVx = moveDir * 125;
-    player.vx += (targetVx - player.vx) * Math.min(1, dt * 16);
-
-    if (jump && player.onGround) {
-      player.vy = -255;
-      player.onGround = false;
-      sfx.jump();
-    }
-
-    player.vy = Math.min(360, player.vy + 640 * dt);
-    if (player.inv > 0) player.inv -= dt;
-    if (player.fireCooldown > 0) player.fireCooldown -= dt;
-
-    // X collision
-    player.x += player.vx * dt;
-    if (rectHitsSolid(player.x, player.y, player.w, player.h)) {
-      player.x -= player.vx * dt;
-      player.vx = 0;
-    }
-
-    // Y collision
-    player.y += player.vy * dt;
-    player.onGround = false;
-    if (rectHitsSolid(player.x, player.y, player.w, player.h)) {
-      if (player.vy > 0) { player.y = Math.floor((player.y + player.h) / TILE) * TILE - player.h; player.onGround = true; }
-      else { player.y = Math.floor(player.y / TILE + 1) * TILE; }
-      player.vy = 0;
-    }
-
-    // Scarf lag
-    player.scarfX += (player.x - player.facing * 5 - player.scarfX) * Math.min(1, dt * 12);
-    player.scarfY += (player.y + 3 - player.scarfY) * Math.min(1, dt * 12);
-
-    // Mines
-    const ftx = Math.floor((player.x + player.w / 2) / TILE);
-    const fty = Math.floor((player.y + player.h + 1) / TILE);
-    if (mapGrid[fty] && mapGrid[fty][ftx] === '^') damagePlayer(4);
-
-    // Firing
-    if (fire && player.fireCooldown <= 0) {
-      const wKey = currentWeapon();
-      const wCfg = WEAPONS[wKey];
-      const lv = weaponLevel(wKey);
-      player.fireCooldown = wCfg.rate;
-      sfx.shoot(wKey);
-
-      let bvx = player.facing * wCfg.speed;
-      let bvy = player.aimY * wCfg.speed;
-      if (bvx !== 0 && bvy !== 0) { bvx *= 0.75; bvy *= 0.75; }
-      if (wKey === 'mg') {
-        bvy += (Math.random() - 0.5) * 45;
-        player.vx -= player.facing * 18;
-      }
-      bullets.push({
-        kind: wKey, lv,
-        x: player.x + player.w / 2, y: player.y + 5,
-        vx: bvx, vy: bvy,
-        dmg: wCfg.dmg[lv - 1],
-        life: 1.1, bounces: 3
-      });
-    }
-
-    // Bullets
-    for (let i = bullets.length - 1; i >= 0; i--) {
-      const b = bullets[i];
-      b.life -= dt;
-      if (b.kind === 'fb') b.vy += 420 * dt;
-      b.x += b.vx * dt;
-      if (rectHitsSolid(b.x - 2, b.y - 2, 4, 4)) {
-        if (b.kind === 'fb' && b.bounces > 0) { b.vx *= -0.8; b.bounces--; }
-        else { bullets.splice(i, 1); continue; }
-      }
-      b.y += b.vy * dt;
-      if (rectHitsSolid(b.x - 2, b.y - 2, 4, 4)) {
-        if (b.kind === 'fb' && b.bounces > 0) { b.vy = -150; b.bounces--; }
-        else { bullets.splice(i, 1); continue; }
-      }
-      if (b.life <= 0) { bullets.splice(i, 1); continue; }
-
-      // Hit enemies
-      let hit = false;
-      for (let j = entities.length - 1; j >= 0; j--) {
-        const e = entities[j];
-        if (e.kind !== 'enemy') continue;
-        if (overlap({ x: b.x - 3, y: b.y - 3, w: 6, h: 6 }, { x: e.x, y: e.y, w: 12, h: 10 })) {
-          e.hp -= b.dmg; hit = true; sfx.hit();
-          spawnParticles(b.x, b.y, WEAPONS[b.kind].color, 4);
-          if (e.hp <= 0) {
-            for (let g = 0; g < 3; g++) gems.push({ x: e.x + 4, y: e.y + 4, vx: (Math.random()-0.5)*70, vy: -90, val: 4 });
-            entities.splice(j, 1);
-          }
-          break;
-        }
-      }
-      // Hit boss
-      if (!hit && boss) {
-        const bBox = { x: boss.x, y: boss.y, w: 28, h: 28 };
-        if (overlap({ x: b.x - 3, y: b.y - 3, w: 6, h: 6 }, bBox)) {
-          boss.hp -= b.dmg; boss.flash = 0.08; hit = true; sfx.hit();
-          spawnParticles(b.x, b.y, '#ffd166', 4);
-          if (boss.hp <= 0) {
-            const wasTrue = boss.isTrue;
-            boss = null;
-            spawnParticles(player.x + 60, player.y, '#ffd166', 24);
-            if (wasTrue) {
-              triggerEnding('TRUE');
-            } else if (savedLyra) {
-              portalOpen = true;
-              showBanner('BLOOD SANCTUM PORTAL OPENED!');
-              startDialogue('LYRA', 'The dark portal opened! Step into the Blood Sanctum.');
-            } else {
-              triggerEnding('NORMAL');
-            }
-          }
-        }
-      }
-      if (hit && b.kind !== 'fb') bullets.splice(i, 1);
-    }
-
-    // Enemies
-    for (const e of entities) {
-      if (e.kind !== 'enemy') continue;
-      e.x += e.vx * dt;
-      if (rectHitsSolid(e.x, e.y, 12, 10)) { e.vx *= -1; e.x += e.vx * dt * 2; }
-      if (e.type === 'bat') e.y += Math.sin(performance.now() * 0.005 + e.x) * 20 * dt;
-      if (overlap(player, { x: e.x, y: e.y, w: 12, h: 10 })) damagePlayer(2);
-    }
-
-    // Boss AI
-    if (boss) {
-      if (boss.flash > 0) boss.flash -= dt;
-      boss.y = 88 + Math.sin(performance.now() * 0.0025) * 28;
-      boss.cd -= dt;
-      if (boss.cd <= 0) {
-        boss.cd = boss.isTrue ? 0.85 : 1.25;
-        const shots = boss.isTrue ? 3 : 1;
-        for (let s = 0; s < shots; s++) {
-          const ang = Math.atan2(player.y - boss.y, player.x - boss.x) + (s - (shots-1)/2) * 0.25;
-          enemyBullets.push({ x: boss.x + 8, y: boss.y + 12, vx: Math.cos(ang)*120, vy: Math.sin(ang)*120, life: 3 });
-        }
-      }
-    }
-
-    // Enemy bullets
-    for (let i = enemyBullets.length - 1; i >= 0; i--) {
-      const eb = enemyBullets[i];
-      eb.x += eb.vx * dt; eb.y += eb.vy * dt; eb.life -= dt;
-      if (eb.life <= 0) { enemyBullets.splice(i, 1); continue; }
-      if (overlap(player, { x: eb.x - 3, y: eb.y - 3, w: 6, h: 6 })) {
-        damagePlayer(3); enemyBullets.splice(i, 1);
-      }
-    }
-
-    // Gems
-    for (let i = gems.length - 1; i >= 0; i--) {
-      const g = gems[i];
-      g.vy += 260 * dt; g.x += g.vx * dt; g.y += g.vy * dt;
-      if (rectHitsSolid(g.x, g.y, 5, 5)) { g.y -= g.vy * dt; g.vy = -g.vy * 0.4; g.vx *= 0.8; }
-      if (overlap(player, { x: g.x - 2, y: g.y - 2, w: 8, h: 8 })) {
-        const w = currentWeapon();
-        player.xp[w] = Math.min(40, (player.xp[w] || 0) + g.val);
-        sfx.pickup();
-        gems.splice(i, 1);
-      }
-    }
-
-    // Particles
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 220 * dt; p.life -= dt;
-      if (p.life <= 0) particles.splice(i, 1);
-    }
-
-    // Camera
-    const mapW = mapGrid[0].length * TILE;
-    const targetCam = Math.max(0, Math.min(mapW - W, player.x - W * 0.4));
-    camX += (targetCam - camX) * Math.min(1, dt * 8);
-  }
-
-  // --- Render ---
-  function draw() {
-    const ch = CHAPTERS[chapterIdx] || CHAPTERS[0];
-    ctx.fillStyle = ch.bg;
-    ctx.fillRect(0, 0, W, H);
-
-    if (state === 'title') {
-      ctx.fillStyle = '#5ce1e6';
-      ctx.font = 'bold 28px "Courier New", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('CAVE ECHO', W / 2, 92);
-      ctx.fillStyle = '#ffd166';
-      ctx.font = '13px "Courier New", monospace';
-      ctx.fillText('PIXEL ACTION PLATFORMER — 3 ENDINGS', W / 2, 120);
-      ctx.fillStyle = '#e8eef7';
-      ctx.fillText('PRESS ENTER / SPACE OR TAP JUMP TO START', W / 2, 165);
-      ctx.textAlign = 'left';
-      return;
-    }
-
-    ctx.save();
-    ctx.translate(-Math.floor(camX), 0);
-
-    // Tiles
-    for (let y = 0; y < mapGrid.length; y++) {
-      for (let x = 0; x < mapGrid[y].length; x++) {
-        const t = mapGrid[y][x];
-        if (t === '#') {
-          ctx.fillStyle = ch.wall; ctx.fillRect(x*TILE, y*TILE, TILE, TILE);
-          ctx.fillStyle = ch.brick; ctx.fillRect(x*TILE+2, y*TILE+2, TILE-4, TILE-4);
-        } else if (t === '^') {
-          ctx.drawImage(SPR.mine, x*TILE+5, y*TILE+10);
-        }
-      }
-    }
-
-    // Entities
-    for (const e of entities) {
-      if (e.kind === 'chest') ctx.drawImage(SPR.chest, e.x, e.y);
-      else if (e.kind === 'heal') ctx.drawImage(SPR.heal, e.x, e.y);
-      else if (e.kind === 'npc') ctx.drawImage(SPR.npc, e.x, e.y);
-      else if (e.kind === 'lyra' && !e.done) ctx.drawImage(SPR.lyra, e.x, e.y);
-      else if (e.kind === 'vex') ctx.drawImage(SPR.vex, e.x, e.y);
-      else if (e.kind === 'door') { ctx.fillStyle = '#4ea8de'; ctx.fillRect(e.x+2, e.y-16, 12, 32); }
-      else if (e.kind === 'portal') {
-        ctx.fillStyle = portalOpen ? '#ff2a55' : '#2a121b';
-        ctx.fillRect(e.x, e.y-20, 20, 36);
-      } else if (e.kind === 'enemy') {
-        ctx.drawImage(e.type === 'bat' ? SPR.bat : SPR.critter, e.x, e.y);
-      }
-    }
-
-    // Boss
-    if (boss) {
-      ctx.fillStyle = boss.flash > 0 ? '#ffffff' : (boss.isTrue ? '#b5179e' : '#e63946');
-      ctx.fillRect(boss.x, boss.y, 28, 28);
-      ctx.fillStyle = '#ffd166';
-      ctx.fillRect(boss.x + 6, boss.y + 8, 5, 5);
-      ctx.fillRect(boss.x + 17, boss.y + 8, 5, 5);
-    }
-
-    // Scarf & Hero
-    if (!(player.inv > 0 && Math.floor(player.inv * 20) % 2 === 0)) {
-      ctx.fillStyle = '#e63946';
-      ctx.fillRect(player.scarfX, player.scarfY, 6, 3);
-      ctx.save();
-      if (player.facing < 0) {
-        ctx.translate(player.x + player.w, player.y);
-        ctx.scale(-1, 1);
-        ctx.drawImage(SPR.hero, 0, 0);
-      } else {
-        ctx.drawImage(SPR.hero, player.x, player.y);
-      }
-      ctx.restore();
-    }
-
-    // Bullets & Gems & Particles
-    for (const b of bullets) {
-      ctx.fillStyle = WEAPONS[b.kind].color;
-      ctx.fillRect(b.x - 3, b.y - 2, 6, 4);
-    }
-    for (const eb of enemyBullets) {
-      ctx.fillStyle = '#ff4d6d';
-      ctx.fillRect(eb.x - 3, eb.y - 3, 6, 6);
-    }
-    for (const g of gems) {
-      ctx.fillStyle = '#ffd166';
-      ctx.fillRect(g.x, g.y, 4, 4);
-    }
-    for (const p of particles) {
-      ctx.fillStyle = p.color;
-      ctx.fillRect(p.x, p.y, 3, 3);
-    }
-
-    ctx.restore();
-
-    // HUD
-    ctx.fillStyle = 'rgba(10,14,22,0.75)';
-    ctx.fillRect(6, 6, 220, 38);
-    ctx.fillStyle = '#e8eef7';
-    ctx.font = 'bold 10px "Courier New", monospace';
-    ctx.fillText(`${ch.name}  HP:${player.hp}/${player.maxHp}`, 12, 19);
-    const wKey = currentWeapon();
-    ctx.fillStyle = WEAPONS[wKey].color;
-    ctx.fillText(`${WEAPONS[wKey].name} LV${weaponLevel(wKey)}`, 12, 33);
-    if (savedLyra) {
-      ctx.fillStyle = '#49c58d';
-      ctx.fillText('ALLY: LYRA', 155, 33);
-    }
-
-    if (boss) {
-      ctx.fillStyle = '#222'; ctx.fillRect(140, 10, 200, 8);
-      ctx.fillStyle = '#e63946'; ctx.fillRect(140, 10, 200 * Math.max(0, boss.hp / boss.maxHp), 8);
-    }
-
-    if (bannerTimer > 0) {
-      ctx.fillStyle = 'rgba(10,14,22,0.85)';
-      ctx.fillRect(W/2 - 105, 48, 210, 22);
-      ctx.fillStyle = '#ffd166';
-      ctx.textAlign = 'center';
-      ctx.fillText(bannerText, W/2, 63);
-      ctx.textAlign = 'left';
-    }
-
-    // Dialogue Box
-    if (state === 'dialogue' && dlg) {
-      ctx.fillStyle = 'rgba(12, 17, 28, 0.94)';
-      ctx.fillRect(18, H - 82, W - 36, 68);
-      ctx.strokeStyle = '#6ea8fe';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(18, H - 82, W - 36, 68);
-      ctx.fillStyle = '#ffd166';
-      ctx.font = 'bold 11px "Courier New", monospace';
-      ctx.fillText(dlg.speaker, 28, H - 64);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(dlg.text.slice(0, dlg.shown), 28, H - 44);
-      if (dlg.choices && dlg.shown >= dlg.text.length) {
-        dlg.choices.forEach((c, idx) => {
-          ctx.fillStyle = idx === dlg.choiceIdx ? '#49c58d' : '#a0b3c6';
-          ctx.fillText((idx === dlg.choiceIdx ? '> ' : '  ') + c, 28 + idx * 70, H - 22);
-        });
-      }
-    }
-
-    // Endings / Game Over
-    if (state === 'ending' || state === 'gameover') {
-      ctx.fillStyle = 'rgba(6, 8, 14, 0.88)';
-      ctx.fillRect(0, 0, W, H);
-      ctx.textAlign = 'center';
-      if (state === 'gameover') {
-        ctx.fillStyle = '#e63946'; ctx.font = 'bold 24px "Courier New", monospace';
-        ctx.fillText('GAME OVER', W/2, 115);
-      } else {
-        const title = endingType === 'BAD' ? 'BAD ENDING' : endingType === 'NORMAL' ? 'NORMAL ENDING' : 'TRUE ENDING';
-        const sub = endingType === 'BAD' ? 'Escaped the pod while the island crumbled.'
-                  : endingType === 'NORMAL' ? 'Core defeated, but Lyra was left behind.'
-                  : 'Dawn over the island with Lyra by your side.';
-        ctx.fillStyle = endingType === 'TRUE' ? '#ffd166' : '#5ce1e6';
-        ctx.font = 'bold 24px "Courier New", monospace';
-        ctx.fillText(title, W/2, 105);
-        ctx.fillStyle = '#e8eef7'; ctx.font = '12px "Courier New", monospace';
-        ctx.fillText(sub, W/2, 135);
-      }
-      ctx.fillStyle = '#49c58d';
-      ctx.fillText('PRESS ACT / ENTER TO RESTART', W/2, 175);
-      ctx.textAlign = 'left';
-    }
-  }
-
-  let last = performance.now();
-  function loop(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    update(dt);
-    draw();
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
+(()=>{
+const c=document.querySelector('#game'),g=c.getContext('2d'),W=960,H=540,T=32;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
+let audio=null,muted=false;
+function sound(f=440,d=.07,type='square'){if(muted)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let o=audio.createOscillator(),v=audio.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.045,audio.currentTime);v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(v);v.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+const weapons={
+ polar:{name:'POLAR STAR',color:'#75efff',rate:.17,speed:570,dmg:[2,3,5]},
+ fb:{name:'FIREBALL',color:'#ff9a45',rate:.34,speed:300,dmg:[3,5,7]},
+ mg:{name:'MACHINE GUN',color:'#ffe078',rate:.085,speed:520,dmg:[1,2,3]}
+};
+const chapters=[
+{name:'CH.1 FIRST CAVE',bg:'#0b1727',wall:'#354d68',brick:'#1c2c43',spawn:[2,13],item:'polar',
+ map:['############################################','##........................................##','##..................C.....................##','##..............#####.....................##','##........................................##','##..........................H.............##','##......................#####.............##','##........................................##','##......###...............................##','##........................................##','##....................N................D..##','##........................................##','##....^^.................^^...............##','############################################'],
+ enemies:[['critter',14,12],['bat',22,6],['critter',31,12],['bat',36,4]]},
+{name:'CH.2 SAND ZONE',bg:'#24170e',wall:'#a06c3d',brick:'#704627',spawn:[2,13],item:'fb',
+ map:['############################################','##........................................##','##....C...................................##','##...#####................................##','##........................................##','##.................L......................##','##...............#####....................##','##........................................##','##..............................V......D..##','##..........###..................###########','##........................................##','##........................................##','##..^^.................^^.................##','############################################'],
+ enemies:[['critter',10,12],['bat',18,5],['bat',29,5],['critter',35,12]]},
+{name:'CH.3 CORE CHAMBER',bg:'#210d19',wall:'#85384d',brick:'#512235',spawn:[2,13],item:'mg',boss:['CORE GUARDIAN',180,35,8,false],
+ map:['############################################','##........................................##','##..................C.....................##','##..............#####.....................##','##........................................##','##.....###..................###...........##','##........................................##','##........................................##','##........................................##','##........................................##','##........................P...............##','##........................................##','##........................................##','############################################'],
+ enemies:[['bat',12,5],['critter',20,12],['bat',27,5]]},
+{name:'CH.4 BLOOD SANCTUM',bg:'#170710',wall:'#a52e4c',brick:'#5c1730',spawn:[2,13],item:null,boss:['CORE OVERLORD',260,36,7,true],
+ map:['############################################','##........................................##','##...........###...........###............##','##........................................##','##................H.......................##','##..............#####.....................##','##........................................##','##........................................##','##........................................##','##........................................##','##........................................##','##..^^.................^^.................##','##........................................##','############################################'],
+ enemies:[['bat',10,5],['bat',25,5],['critter',18,12]]}
+];
+let state='title',chapter=0,grid=[],things=[],shots=[],badShots=[],gems=[],sparks=[],boss=null,cam=0,banner='',bannerT=0,dialog=null,saved=false,portal=false,ending='';
+const p={x:70,y:400,w:25,h:39,vx:0,vy:0,face:1,ground:false,hp:24,max:24,inv:0,unlocked:['polar'],wi:0,xp:{polar:0,fb:0,mg:0},cd:0,anim:0};
+const input={left:false,right:false,up:false,down:false,jump:false,fire:false};let actTap=false,swapTap=false;
+const weapon=()=>p.unlocked[p.wi]||'polar',level=w=>p.xp[w]>=30?3:p.xp[w]>=12?2:1;
+function bannerShow(s){banner=s;bannerT=2.2}
+function sprite(x,y,w,h,body,accent){g.fillStyle='#070b12';g.fillRect(x+3,y+h-3,w-6,5);g.fillStyle=body;g.fillRect(x+3,y+5,w-6,h-8);g.fillStyle=accent;g.fillRect(x+5,y,w-10,10);g.fillStyle='#f3d4b2';g.fillRect(x+7,y+9,w-14,9);g.fillStyle='#101722';g.fillRect(x+9,y+13,3,3);g.fillRect(x+w-12,y+13,3,3)}
+function load(i,spawn=null){chapter=i;let ch=chapters[i];grid=ch.map.map(r=>r.split(''));things=[];shots=[];badShots=[];gems=[];sparks=[];portal=false;let s=spawn||ch.spawn;p.x=s[0]*T;p.y=s[1]*T;p.vx=p.vy=0;p.inv=.7;
+grid.forEach((row,y)=>row.forEach((v,x)=>{let obj={x:x*T,y:y*T};if(v==='C'&&ch.item)things.push({...obj,k:'chest',item:ch.item});if(v==='H')things.push({...obj,k:'heal'});if(v==='D')things.push({...obj,k:'door'});if(v==='N')things.push({...obj,k:'npc'});if(v==='L')things.push({...obj,k:'lyra'});if(v==='V')things.push({...obj,k:'vex'});if(v==='P')things.push({...obj,k:'portal'})}));
+ch.enemies.forEach(e=>things.push({k:'enemy',type:e[0],x:e[1]*T,y:e[2]*T,vx:e[0]==='bat'?75:48,hp:e[0]==='bat'?12:18,dir:1,baseY:e[2]*T}));
+if(ch.boss)boss={name:ch.boss[0],hp:ch.boss[1],max:ch.boss[1],x:ch.boss[2]*T,y:ch.boss[3]*T,true:ch.boss[4],cd:1,flash:0};
+bannerShow(ch.name)}
+function dialogue(who,msg,choices=null,done=null){dialog={who,msg,shown:0,choices,choice:0,done};state='dialogue'}
+function reset(){saved=false;ending='';p.hp=p.max=24;p.unlocked=['polar'];p.wi=0;p.xp={polar:0,fb:0,mg:0};load(0);state='play';dialogue('KAEL','Where am I...? No memories. Find a way out of this cave.')}
+function solid(tx,ty){return ty<0||ty>=grid.length||tx<0||tx>=grid[0].length||grid[ty][tx]==='#'}
+function hitWall(x,y,w,h){for(let yy=Math.floor(y/T);yy<=Math.floor((y+h-1)/T);yy++)for(let xx=Math.floor(x/T);xx<=Math.floor((x+w-1)/T);xx++)if(solid(xx,yy))return true;return false}
+function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function particles(x,y,color,n=7){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),v=rand(45,190);sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(.25,.65),color})}}
+function hurt(n){if(p.inv>0||state!=='play')return;p.hp-=n;p.inv=1;sound(120,.18,'sawtooth');particles(p.x+12,p.y+15,'#ff526e',12);p.xp[weapon()]=Math.max(0,p.xp[weapon()]-4);if(p.hp<=0){p.hp=0;state='gameover'}}
+function interact(){if(state==='dialogue'){if(dialog.shown<dialog.msg.length){dialog.shown=dialog.msg.length;return}if(dialog.choices){let choice=dialog.choices[dialog.choice],fn=dialog.done;dialog=null;state='play';fn?.(choice)}else{let fn=dialog.done;dialog=null;state='play';fn?.()}return}
+if(state!=='play')return;let box={x:p.x-20,y:p.y-12,w:p.w+40,h:p.h+24};
+for(let e of things){if(!overlap(box,{x:e.x-5,y:e.y-8,w:42,h:55}))continue;
+if(e.k==='chest'&&!e.open){e.open=true;if(!p.unlocked.includes(e.item))p.unlocked.push(e.item);p.wi=p.unlocked.indexOf(e.item);sound(760,.15);bannerShow('NEW WEAPON: '+weapons[e.item].name);dialogue('CHEST','Found '+weapons[e.item].name+'! Switch weapons with WPN.');return}
+if(e.k==='heal'){p.hp=p.max;sound(800,.15);bannerShow('HEALTH RESTORED');return}
+if(e.k==='npc'){dialogue('ELDER','The floating island is destabilizing! Watch for Lyra in the Sand Zone.');return}
+if(e.k==='lyra'&&!e.done){dialogue('LYRA','Kael... my core is cracked. Will you help me survive?',['YES','NO'],a=>{e.done=true;if(a==='YES'){saved=true;p.max+=8;p.hp=p.max;bannerShow('LYRA JOINED YOU');dialogue('LYRA','Thank you. I will stay with you to the end.')}else dialogue('LYRA','I understand... good luck.')});return}
+if(e.k==='vex'){dialogue('VEX','The island is doomed! Escape with me now?',['YES','NO'],a=>{if(a==='YES'){ending='BAD';state='ending'}else dialogue('VEX','Then face the Core alone.')});return}
+if(e.k==='door'){load(Math.min(3,chapter+1));return}
+if(e.k==='portal'&&portal){load(3);return}}
+}
+function fire(){let w=weapon(),cfg=weapons[w],lv=level(w);p.cd=cfg.rate;sound(w==='mg'?650:w==='fb'?230:500,.06,w==='mg'?'sawtooth':'square');let vy=input.up?-cfg.speed*.7:input.down&&!p.ground?cfg.speed*.7:0;shots.push({x:p.x+12,y:p.y+18,vx:p.face*cfg.speed*(vy? .72:1),vy,dmg:cfg.dmg[lv-1],kind:w,life:1.5,bounce:3})}
+function update(dt){
+if(bannerT>0)bannerT-=dt;
+if(state==='title'){if(actTap||input.jump){actTap=false;reset()}return}
+if(state==='dialogue'){if(dialog){dialog.shown=Math.min(dialog.msg.length,dialog.shown+dt*42);if(dialog.choices){if(input.up)dialog.choice=0;if(input.down)dialog.choice=1}}if(actTap){actTap=false;interact()}return}
+if(state!=='play'){if(actTap){actTap=false;reset()}return}
+if(swapTap){swapTap=false;if(p.unlocked.length>1){p.wi=(p.wi+1)%p.unlocked.length;bannerShow(weapons[weapon()].name)}}
+if(actTap){actTap=false;interact()}
+let dir=(input.right?1:0)-(input.left?1:0);if(dir)p.face=dir;
+p.vx+=(dir*245-p.vx)*Math.min(1,dt*13);if(input.jump&&p.ground){p.vy=-510;p.ground=false;sound(270,.1)}
+p.vy=Math.min(700,p.vy+1150*dt);p.inv=Math.max(0,p.inv-dt);p.cd=Math.max(0,p.cd-dt);p.anim+=dt*(Math.abs(p.vx)>.1?10:2);
+p.x+=p.vx*dt;if(hitWall(p.x,p.y,p.w,p.h)){p.x-=p.vx*dt;p.vx=0}
+p.y+=p.vy*dt;p.ground=false;if(hitWall(p.x,p.y,p.w,p.h)){if(p.vy>0){p.y=Math.floor((p.y+p.h)/T)*T-p.h;p.ground=true}else p.y=Math.floor(p.y/T+1)*T;p.vy=0}
+let fx=Math.floor((p.x+p.w/2)/T),fy=Math.floor((p.y+p.h+1)/T);if(grid[fy]?.[fx]==='^')hurt(5);
+if(input.fire&&p.cd<=0)fire();
+for(let i=shots.length-1;i>=0;i--){let b=shots[i];b.life-=dt;if(b.kind==='fb')b.vy+=700*dt;b.x+=b.vx*dt;if(hitWall(b.x-5,b.y-5,10,10)){if(b.kind==='fb'&&b.bounce-- >0)b.vx*=-.8;else{shots.splice(i,1);continue}}b.y+=b.vy*dt;if(hitWall(b.x-5,b.y-5,10,10)){if(b.kind==='fb'&&b.bounce-- >0)b.vy=-240;else{shots.splice(i,1);continue}}
+let hit=false;for(let j=things.length-1;j>=0;j--){let e=things[j];if(e.k!=='enemy')continue;if(overlap({x:b.x-6,y:b.y-6,w:12,h:12},{x:e.x,y:e.y,w:30,h:29})){e.hp-=b.dmg;hit=true;particles(b.x,b.y,weapons[b.kind].color,5);if(e.hp<=0){for(let q=0;q<3;q++)gems.push({x:e.x+10,y:e.y+10,vx:rand(-65,65),vy:-150,val:5}) ;things.splice(j,1)}break}}
+if(!hit&&boss&&overlap({x:b.x-6,y:b.y-6,w:12,h:12},{x:boss.x,y:boss.y,w:74,h:78})){boss.hp-=b.dmg;boss.flash=.1;hit=true;particles(b.x,b.y,'#ffd166',6);if(boss.hp<=0){let truth=boss.true;boss=null;particles(p.x+100,p.y,'#ffd166',35);if(truth) {ending='TRUE';state='ending'}else if(saved){portal=true;bannerShow('SANCTUM PORTAL OPEN');dialogue('LYRA','The dark portal opened! Step into the Blood Sanctum.')}else{ending='NORMAL';state='ending'}}}
+if(b.life<=0||hit&&b.kind!=='fb')shots.splice(i,1)}
+for(let e of things){if(e.k!=='enemy')continue;e.x+=e.vx*dt;if(hitWall(e.x,e.y,30,29)){e.x-=e.vx*dt;e.vx*=-1}if(e.type==='bat')e.y=e.baseY+Math.sin(performance.now()*.003+e.x)*30;if(overlap(p,e))hurt(3)}
+if(boss){boss.flash=Math.max(0,boss.flash-dt);boss.y=210+Math.sin(performance.now()*.0018)*65;boss.cd-=dt;if(boss.cd<=0){boss.cd=boss.true?.75:1.15;let count=boss.true?3:1;for(let k=0;k<count;k++){let a=Math.atan2(p.y-boss.y,p.x-boss.x)+(k-(count-1)/2)*.27;badShots.push({x:boss.x+35,y:boss.y+35,vx:Math.cos(a)*180,vy:Math.sin(a)*180,life:4})}}}
+for(let i=badShots.length-1;i>=0;i--){let b=badShots[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0){badShots.splice(i,1);continue}if(overlap(p,{x:b.x-7,y:b.y-7,w:14,h:14})){hurt(4);badShots.splice(i,1)}}
+for(let i=gems.length-1;i>=0;i--){let a=gems[i];a.vy+=520*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;if(hitWall(a.x,a.y,9,9)){a.y-=a.vy*dt;a.vy*=-.38;a.vx*=.8}if(overlap(p,{x:a.x-3,y:a.y-3,w:15,h:15})){p.xp[weapon()]=Math.min(45,p.xp[weapon()]+a.val);gems.splice(i,1);sound(740,.06)}}
+for(let i=sparks.length-1;i>=0;i--){let a=sparks[i];a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=450*dt;a.life-=dt;if(a.life<=0)sparks.splice(i,1)}
+let mw=grid[0].length*T;cam+=(clamp(p.x-W*.4,0,mw-W)-cam)*Math.min(1,dt*6);
+}
+function background(ch){g.fillStyle=ch.bg;g.fillRect(0,0,W,H);for(let layer=0;layer<3;layer++){let speed=[.12,.25,.42][layer],base=[300,370,445][layer];g.fillStyle=['#101e30','#14263a','#1b3045'][layer];g.beginPath();g.moveTo(0,H);for(let x=-80;x<=W+100;x+=55){let yy=base+Math.sin((x+cam*speed)*.012+layer)*32+Math.sin(x*.031)*18;g.lineTo(x,yy);g.lineTo(x+25,yy-70-layer*18);g.lineTo(x+55,yy+4)}g.lineTo(W,H);g.fill()}
+for(let i=0;i<45;i++){let x=((i*197-cam*.18)%(W+80)+W+80)%(W+80),y=(i*83)%H;g.fillStyle=i%3?'#9ac7e033':'#ffd98a55';g.fillRect(x,y,3,3)}}
+function draw(){
+let ch=chapters[chapter];background(ch);
+if(state==='title'){g.textAlign='center';g.fillStyle='#72edff';g.font='bold 66px monospace';g.fillText('CAVE ECHO',W/2,180);g.fillStyle='#ffd477';g.font='bold 22px monospace';g.fillText('ENHANCED EDITION • 4 CHAPTERS • 3 ENDINGS',W/2,225);g.fillStyle='#eaf2ff';g.font='18px monospace';g.fillText('TAP JUMP / PRESS ENTER TO START',W/2,315);g.fillStyle='#8299b6';g.font='14px monospace';g.fillText('MOVE  A D / ARROWS     JUMP  Z / SPACE     FIRE  X',W/2,355);g.textAlign='left';return}
+g.save();g.translate(-Math.floor(cam),0);
+for(let y=0;y<grid.length;y++)for(let x=0;x<grid[y].length;x++){let t=grid[y][x],xx=x*T,yy=y*T;if(t==='#'){g.fillStyle=ch.wall;g.fillRect(xx,yy,T,T);g.fillStyle=ch.brick;g.fillRect(xx+3,yy+3,T-6,T-6);g.fillStyle='#ffffff17';g.fillRect(xx+4,yy+4,T-8,3);g.fillStyle='#0005';g.fillRect(xx,yy+T-4,T,4);g.fillStyle='#ffffff12';g.fillRect(xx+T-4,yy,4,T)}else if(t==='^'){g.fillStyle='#c6d5e5';g.beginPath();g.moveTo(xx+3,yy+T);g.lineTo(xx+T/2,yy+8);g.lineTo(xx+T-3,yy+T);g.fill();g.fillStyle='#ff536b';g.fillRect(xx+T/2-2,yy+T-5,4,3)}}
+for(let e of things){if(e.k==='enemy'){sprite(e.x,e.y,30,29,e.type==='bat'?'#4b315e':'#3d9b78',e.type==='bat'?'#e45b68':'#8af0a9');if(e.hp<18){g.fillStyle='#111';g.fillRect(e.x,e.y-8,30,4);g.fillStyle='#ff687b';g.fillRect(e.x,e.y-8,30*e.hp/18,4)}}else if(e.k==='chest'&&!e.open){g.fillStyle='#ffc95c';g.fillRect(e.x+4,e.y+14,25,18);g.fillStyle='#a75c2c';g.fillRect(e.x+4,e.y+25,25,7);g.fillStyle='#fff0a0';g.fillRect(e.x+14,e.y+19,5,8)}else if(e.k==='heal'){g.fillStyle='#65fff0';g.shadowBlur=18;g.shadowColor='#65fff0';g.fillRect(e.x+10,e.y+7,12,28);g.fillRect(e.x+2,e.y+15,28,12);g.shadowBlur=0}else if(e.k==='npc'||e.k==='lyra'||e.k==='vex'){let col=e.k==='npc'?'#58cfa1':e.k==='lyra'?'#b978ff':'#e94c5c';sprite(e.x,e.y+7,30,37,col,'#f2c59e');g.fillStyle='#fff';g.font='12px monospace';g.fillText(e.k==='npc'?'!':e.k==='lyra'?'LYRA':'VEX',e.x-3,e.y)}else if(e.k==='door'){g.fillStyle='#4d9ed8';g.fillRect(e.x+5,e.y-18,24,50);g.fillStyle='#bceaff';g.fillRect(e.x+10,e.y-13,14,40)}else if(e.k==='portal'){g.fillStyle=portal?'#f32d69':'#321522';g.shadowBlur=portal?25:0;g.shadowColor='#ff2a6b';g.fillRect(e.x+5,e.y-20,25,54);g.shadowBlur=0}}}
+if(boss){g.fillStyle=boss.flash?'#fff':boss.true?'#ad36bd':'#c63e55';g.shadowBlur=24;g.shadowColor=boss.true?'#d62bff':'#ff385b';g.fillRect(boss.x,boss.y,74,78);g.shadowBlur=0;g.fillStyle='#ffd77a';g.fillRect(boss.x+15,boss.y+23,12,10);g.fillRect(boss.x+48,boss.y+23,12,10);g.fillStyle='#170b19';g.fillRect(boss.x+23,boss.y+52,28,5)}
+// scarf and hero
+if(!(p.inv>0&&Math.floor(p.inv*15)%2===0)){g.fillStyle='#e33e56';g.beginPath();g.moveTo(p.x+9,p.y+12);g.lineTo(p.x-17-p.vx*.035,p.y+22+Math.sin(p.anim)*6);g.lineTo(p.x+10,p.y+25);g.fill();sprite(p.x,p.y,p.w,p.h,'#315f9c','#d84c59');g.fillStyle='#111';g.fillRect(p.x+(p.face>0?18:5),p.y+16,3,4)}
+for(let b of shots){g.fillStyle=weapons[b.kind].color;g.shadowBlur=14;g.shadowColor=weapons[b.kind].color;g.fillRect(b.x-7,b.y-4,14,8);g.shadowBlur=0}
+for(let b of badShots){g.fillStyle='#ff4d79';g.shadowBlur=15;g.shadowColor='#ff174f';g.beginPath();g.arc(b.x,b.y,7,0,7);g.fill();g.shadowBlur=0}
+for(let a of gems){g.fillStyle='#ffd56a';g.shadowBlur=12;g.shadowColor='#ffd56a';g.fillRect(a.x,a.y,9,9);g.shadowBlur=0}
+for(let a of sparks){g.globalAlpha=clamp(a.life*2,0,1);g.fillStyle=a.color;g.fillRect(a.x,a.y,5,5);g.globalAlpha=1}
+g.restore();
+// boss bar and title overlay
+if(boss){g.fillStyle='#09101dcc';g.fillRect(W/2-190,14,380,22);g.fillStyle='#e94866';g.fillRect(W/2-185,19,370*Math.max(0,boss.hp/boss.max),12);g.strokeStyle='#f7b4c4';g.strokeRect(W/2-190,14,380,22);g.fillStyle='white';g.font='12px monospace';g.textAlign='center';g.fillText(boss.name,W/2,51);g.textAlign='left'}
+if(bannerT>0){g.fillStyle='#07111de8';g.fillRect(W/2-210,75,420,42);g.strokeStyle='#e4bd69';g.strokeRect(W/2-210,75,420,42);g.fillStyle='#ffdb83';g.font='bold 18px monospace';g.textAlign='center';g.fillText(banner,W/2,102);g.textAlign='left'}
+if(state==='dialogue'&&dialog){g.fillStyle='#081321f2';g.fillRect(55,H-145,W-110,112);g.strokeStyle='#83baff';g.lineWidth=3;g.strokeRect(55,H-145,W-110,112);g.fillStyle='#ffd477';g.font='bold 18px monospace';g.fillText(dialog.who,78,H-115);g.fillStyle='#f3f7ff';g.font='17px monospace';let text=dialog.msg.slice(0,Math.floor(dialog.shown));for(let i=0;i<2;i++)g.fillText(text.slice(i*76,(i+1)*76),78,H-83+i*25);if(dialog.choices&&dialog.shown>=dialog.msg.length){g.fillStyle='#8df0b6';g.fillText((dialog.choice===0?'▶ ':'')+dialog.choices[0],690,H-60);g.fillStyle='#8df0b6';g.fillText((dialog.choice===1?'▶ ':'')+dialog.choices[1],790,H-60)}}
+if(state==='ending'||state==='gameover'){g.fillStyle='#050811eF';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle=state==='gameover'?'#ff536b':ending==='TRUE'?'#ffdb79':'#7eeaff';g.font='bold 48px monospace';g.fillText(state==='gameover'?'GAME OVER':ending==='BAD'?'BAD ENDING':ending==='NORMAL'?'NORMAL ENDING':'TRUE ENDING',W/2,220);g.fillStyle='#edf4ff';g.font='18px monospace';g.fillText(state==='gameover'?'The cave has claimed another explorer.':ending==='BAD'?'You escaped while the island crumbled.':ending==='NORMAL'?'The Core fell, but Lyra was left behind.':'Dawn rises over the island. Lyra is safe.',W/2,270);g.fillStyle='#8df0b6';g.fillText('PRESS ACT / ENTER TO RESTART',W/2,340);g.textAlign='left'}
+}
+function loop(now){let dt=Math.min(.04,(now-(loop.last||now))/1000);loop.last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright','tab'].includes(k))e.preventDefault();if(k==='arrowleft'||k==='a')input.left=true;if(k==='arrowright'||k==='d')input.right=true;if(k==='arrowup'||k==='w')input.up=true;if(k==='arrowdown'||k==='s')input.down=true;if(k===' '||k==='z')input.jump=true;if(k==='x')input.fire=true;if(k==='e'||k==='enter'){actTap=true;if(state==='title'||state==='gameover'||state==='ending')actTap=true}if(k==='q'||k==='tab')swapTap=true;if(k==='1'&&p.unlocked[0])p.wi=0;if(k==='2'&&p.unlocked[1])p.wi=1;if(k==='3'&&p.unlocked[2])p.wi=2});
+window.addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')input.left=false;if(k==='arrowright'||k==='d')input.right=false;if(k==='arrowup'||k==='w')input.up=false;if(k==='arrowdown'||k==='s')input.down=false;if(k===' '||k==='z')input.jump=false;if(k==='x')input.fire=false});
+const pad=document.querySelector('#pad');function dpadUpdate(ev){input.left=input.right=input.up=input.down=false;for(let t of ev.touches){let el=document.elementFromPoint(t.clientX,t.clientY),d=el?.dataset?.dir;if(d)input[d]=true}document.querySelectorAll('.key').forEach(el=>el.classList.toggle('active',input[el.dataset.dir]))}
+['touchstart','touchmove','touchend','touchcancel'].forEach(n=>pad.addEventListener(n,e=>{e.preventDefault();dpadUpdate(e)},{passive:false}));
+function bind(id,down,up){let el=document.getElementById(id);let start=e=>{e.preventDefault();sound(440,.025);el.classList.add('active');down()};let end=e=>{e.preventDefault();el.classList.remove('active');up?.()};el.addEventListener('pointerdown',start);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end)}
+bind('jump',()=>{input.jump=true;if(state==='title')reset()},()=>input.jump=false);bind('fire',()=>input.fire=true,()=>input.fire=false);bind('swap',()=>swapTap=true);bind('act',()=>actTap=true);
+document.querySelector('#mute').onclick=()=>{muted=!muted;document.querySelector('#mute').textContent=muted?'SFX: OFF':'SFX: ON'};document.querySelector('#restart').onclick=reset;
+function hud(){document.querySelector('#stats').textContent=`${chapters[chapter].name}  ♥ ${p.hp}/${p.max}${saved?'  • LYRA':''}`;document.querySelector('#weapon').textContent=`${weapons[weapon()].name}  LV${level(weapon())}  XP ${p.xp[weapon()]||0}`}
+setInterval(hud,100);
 })();
 </script>
-</body>
-</html>
+</body></html>
