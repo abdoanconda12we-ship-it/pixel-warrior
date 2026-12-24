@@ -1,357 +1,1093 @@
-
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PIXEL WARRIOR</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CAVE ECHO — Pixel Action Platformer</title>
 <style>
-*{box-sizing:border-box}
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #090b10;
+    color: #e8eef7;
+    font-family: "Courier New", monospace;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #game-wrap {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #090b10;
+  }
+  canvas#game {
+    width: 100%;
+    height: 100%;
+    max-width: 177.78vh;
+    max-height: 56.25vw;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    background: #0d111a;
+    border: 2px solid #243047;
+  }
+  /* Touch Controls */
+  #touch-ui {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 14px 18px;
+  }
+  .pad-group {
+    pointer-events: auto;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  #dpad {
+    position: relative;
+    width: 156px;
+    height: 156px;
+    touch-action: none;
+  }
+  .d-btn {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    background: rgba(24, 34, 52, 0.78);
+    border: 2px solid rgba(130, 175, 235, 0.55);
+    color: #eef5ff;
+    font-weight: bold;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .d-btn.active {
+    background: rgba(68, 152, 255, 0.88);
+    border-color: #ffffff;
+    transform: scale(0.96);
+  }
+  #btn-up    { left: 52px; top: 0; }
+  #btn-down  { left: 52px; bottom: 0; }
+  #btn-left  { left: 0; top: 52px; }
+  #btn-right { right: 0; top: 52px; }
 
-body{
- margin:0;
- background:#111426;
- color:white;
- font-family:Arial;
- text-align:center;
-}
+  #action-pad {
+    pointer-events: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 64px);
+    grid-template-rows: repeat(2, 64px);
+    gap: 10px;
+  }
+  .a-btn {
+    border-radius: 14px;
+    background: rgba(28, 36, 54, 0.82);
+    border: 2px solid rgba(160, 195, 240, 0.55);
+    color: #fff;
+    font-family: "Courier New", monospace;
+    font-weight: bold;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+  .a-btn.active {
+    background: rgba(235, 110, 65, 0.92);
+    border-color: #fff;
+    transform: scale(0.95);
+  }
+  #btn-jump { background: rgba(45, 130, 95, 0.82); }
+  #btn-fire { background: rgba(185, 65, 55, 0.82); }
+  #btn-wpn  { background: rgba(70, 95, 165, 0.82); }
+  #btn-act  { background: rgba(165, 130, 45, 0.82); }
 
-h1{
- color:#ffcb72;
- letter-spacing:3px;
- margin:18px;
- text-shadow:0 3px 10px #000;
-}
-
-p{color:#c5c5dc}
-
-canvas{
- width:96%;
- max-width:900px;
- border:3px solid #eebd69;
- border-radius:10px;
- image-rendering:pixelated;
- background:#292d4d;
-}
-
-.controls{
- display:flex;
- justify-content:center;
- gap:12px;
- margin:18px;
-}
-
-button{
- background:#eebd69;
- color:#22243b;
- border:0;
- border-radius:12px;
- padding:17px 20px;
- font-size:23px;
- font-weight:bold;
- touch-action:none;
- user-select:none;
-}
+  #top-bar {
+    position: fixed;
+    top: 8px;
+    right: 12px;
+    z-index: 30;
+    display: flex;
+    gap: 8px;
+  }
+  .mini-btn {
+    background: rgba(16, 22, 34, 0.85);
+    color: #d9e6f8;
+    border: 1px solid #48628a;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-family: "Courier New", monospace;
+    cursor: pointer;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #touch-ui { opacity: 0.45; }
+    #touch-ui:hover { opacity: 0.9; }
+  }
 </style>
 </head>
-
 <body>
+<div id="game-wrap">
+  <canvas id="game" width="480" height="270"></canvas>
+</div>
 
-<h1>⚔ PIXEL WARRIOR</h1>
-<p>THE ADVENTURE BEGINS</p>
+<div id="top-bar">
+  <button class="mini-btn" id="btn-mute">SFX: ON</button>
+  <button class="mini-btn" id="btn-restart">RESTART</button>
+</div>
 
-<canvas id="game" width="800" height="450"></canvas>
-
-<div class="controls">
-<button id="left">◀</button>
-<button id="jump">⬆</button>
-<button id="right">▶</button>
-<button id="attack">⚔</button>
+<div id="touch-ui">
+  <div class="pad-group">
+    <div id="dpad">
+      <div class="d-btn" data-dir="up" id="btn-up">▲</div>
+      <div class="d-btn" data-dir="left" id="btn-left">◀</div>
+      <div class="d-btn" data-dir="right" id="btn-right">▶</div>
+      <div class="d-btn" data-dir="down" id="btn-down">▼</div>
+    </div>
+  </div>
+  <div class="pad-group">
+    <div id="action-pad">
+      <div class="a-btn" id="btn-wpn">WPN</div>
+      <div class="a-btn" id="btn-act">ACT</div>
+      <div class="a-btn" id="btn-jump">JUMP</div>
+      <div class="a-btn" id="btn-fire">FIRE</div>
+    </div>
+  </div>
 </div>
 
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = 480, H = 270, TILE = 16;
 
-let player={
- x:100,y:330,w:40,h:50,
- vx:0,vy:0,speed:4,
- jumping:false,facing:1,
- attacking:0,walk:0
-};
+  // --- 8-bit Web Audio ---
+  let audioCtx = null, muted = false;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  }
+  function beep(freq, dur, type = 'square', vol = 0.06, slide = 0) {
+    if (muted || !audioCtx) return;
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur);
+  }
+  const sfx = {
+    jump: () => beep(260, 0.11, 'square', 0.05, 220),
+    shoot: (w) => w === 'mg' ? beep(620, 0.05, 'sawtooth', 0.04, -180)
+                 : w === 'fb' ? beep(220, 0.12, 'triangle', 0.06, -90)
+                 : beep(520, 0.07, 'square', 0.05, -240),
+    hit: () => beep(160, 0.08, 'square', 0.06, -80),
+    hurt: () => beep(130, 0.22, 'sawtooth', 0.08, -70),
+    pickup: () => { beep(520, 0.08, 'square', 0.06); setTimeout(() => beep(780, 0.12, 'square', 0.06), 75); },
+    talk: () => beep(440, 0.04, 'square', 0.03)
+  };
 
-let keys={left:false,right:false};
+  // --- Offscreen Pixel Sprite Atlas ---
+  const PAL = {
+    '.': null,
+    'w': '#f5f8ff',
+    'r': '#e63946',
+    'd': '#1d2738',
+    'b': '#3b6ea5',
+    's': '#f2c39b',
+    'g': '#49c58d',
+    'y': '#ffd166',
+    'p': '#b565ff',
+    'k': '#0f131c',
+    'c': '#5ce1e6'
+  };
+  function makeSprite(rows, scale = 1) {
+    const h = rows.length, w = rows[0].length;
+    const c = document.createElement('canvas');
+    c.width = w * scale; c.height = h * scale;
+    const g = c.getContext('2d');
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const col = PAL[rows[y][x]];
+        if (col) { g.fillStyle = col; g.fillRect(x * scale, y * scale, scale, scale); }
+      }
+    }
+    return c;
+  }
+  const SPR = {
+    hero: makeSprite([
+      '..wwwwww..',
+      '.wwwwwwww.',
+      'rrrrrrrrrr',
+      '.dssssssd.',
+      '.dksddskd.',
+      '..ssssss..',
+      '.bbbbbbbb.',
+      'rbbbbbbbbr',
+      '.bbbbbbbb.',
+      '..dd..dd..',
+      '..dd..dd..'
+    ]),
+    critter: makeSprite([
+      '..gggg..',
+      '.gggggg.',
+      'ggkggkgg',
+      'gggggggg',
+      'dd.gg.dd'
+    ]),
+    bat: makeSprite([
+      'r..dd..r',
+      'rrddddrr',
+      '.dkddkd.',
+      '..dddd..'
+    ]),
+    mine: makeSprite([
+      '..r..',
+      '.rkr.',
+      'rkkk r'.replace(' ', 'k'),
+      '.rkr.',
+      '..r..'
+    ]),
+    chest: makeSprite([
+      'yyyyyyyy',
+      'yddyyddy',
+      'yyyyyyyy',
+      'dddddddd',
+      'dddddddd'
+    ]),
+    heal: makeSprite([
+      '...cc...',
+      '..cccc..',
+      'cccccccc',
+      '..cccc..',
+      '...cc...'
+    ]),
+    npc: makeSprite([
+      '..gggg..',
+      '.gsssg..',
+      '.gkskg..',
+      '.ggggg..',
+      '..dd.dd.'
+    ]),
+    lyra: makeSprite([
+      '..pppp..',
+      '.pssssp.',
+      '.pksskp.',
+      '.pppppp.',
+      '..dd.dd.'
+    ]),
+    vex: makeSprite([
+      '..rrrr..',
+      '.rddddr.',
+      '.ryddyr.',
+      '.rrrrrr.',
+      '..kk.kk.'
+    ])
+  };
 
-function drawWorld(){
+  // --- Weapons Config ---
+  const WEAPONS = {
+    polar: { name: 'POLAR STAR', color: '#5ce1e6', rate: 0.16, speed: 340, dmg: [2, 3, 5] },
+    fb:    { name: 'FIREBALL',   color: '#ff8c42', rate: 0.28, speed: 170, dmg: [3, 5, 7] },
+    mg:    { name: 'MACHINE GUN',color: '#ffd166', rate: 0.08, speed: 310, dmg: [1, 2, 3] }
+  };
 
- // Sky
- let sky=ctx.createLinearGradient(0,0,0,450);
- sky.addColorStop(0,"#17264f");
- sky.addColorStop(.5,"#76517d");
- sky.addColorStop(1,"#f49a68");
- ctx.fillStyle=sky;
- ctx.fillRect(0,0,800,450);
+  // --- Chapters (Tilemaps: # solid, ^ spike/mine, C chest, H heal, D door, N npc, L lyra, V vex, P portal) ---
+  const CHAPTERS = [
+    {
+      name: 'CH.1 FIRST CAVE',
+      wall: '#2b3a55', brick: '#1d273b', bg: '#0c121e',
+      spawn: [2, 10],
+      chestItem: 'polar',
+      map: [
+        '##############################',
+        '#............................#',
+        '#............................#',
+        '#............C...............#',
+        '#..........#####.............#',
+        '#............................#',
+        '#..................H.........#',
+        '#................#####.......#',
+        '#............................#',
+        '#.......###..................#',
+        '#.....................N....D.#',
+        '#########^^########^^#########',
+        '##############################'
+      ],
+      enemies: [
+        { type: 'critter', x: 14*16, y: 10*16 },
+        { type: 'bat',     x: 20*16, y: 5*16 },
+        { type: 'critter', x: 24*16, y: 10*16 }
+      ]
+    },
+    {
+      name: 'CH.2 SAND ZONE',
+      wall: '#8c6239', brick: '#694726', bg: '#1e150c',
+      spawn: [2, 10],
+      chestItem: 'fb',
+      map: [
+        '##############################',
+        '#............................#',
+        '#.....C......................#',
+        '#....#####...................#',
+        '#............................#',
+        '#..............L.............#',
+        '#............#####...........#',
+        '#............................#',
+        '#.......................V..D.#',
+        '#........###..........########',
+        '#............................#',
+        '######^^###########^^#########',
+        '##############################'
+      ],
+      enemies: [
+        { type: 'critter', x: 10*16, y: 10*16 },
+        { type: 'bat',     x: 16*16, y: 4*16 },
+        { type: 'bat',     x: 22*16, y: 5*16 }
+      ]
+    },
+    {
+      name: 'CH.3 CORE CHAMBER',
+      wall: '#6e2334', brick: '#471521', bg: '#17070c',
+      spawn: [2, 10],
+      chestItem: 'mg',
+      boss: { name: 'CORE GUARDIAN', hp: 130, maxHp: 130, x: 24*16, y: 8*16, isTrue: false },
+      map: [
+        '##############################',
+        '#............................#',
+        '#............C...............#',
+        '#..........#####.............#',
+        '#............................#',
+        '#......###.......###.........#',
+        '#............................#',
+        '#............................#',
+        '#............................#',
+        '#............................#',
+        '#..................P.........#',
+        '##############################',
+        '##############################'
+      ],
+      enemies: [
+        { type: 'bat', x: 12*16, y: 5*16 },
+        { type: 'critter', x: 17*16, y: 10*16 }
+      ]
+    },
+    {
+      name: 'CH.4 BLOOD SANCTUM',
+      wall: '#9b1c31', brick: '#590d1b', bg: '#120308',
+      spawn: [2, 10],
+      chestItem: null,
+      boss: { name: 'CORE OVERLORD', hp: 210, maxHp: 210, x: 24*16, y: 7*16, isTrue: true },
+      map: [
+        '##############################',
+        '#............................#',
+        '#.......###.......###........#',
+        '#............................#',
+        '#............H...............#',
+        '#..........#####.............#',
+        '#............................#',
+        '#............................#',
+        '#............................#',
+        '#............................#',
+        '#............................#',
+        '######^^###########^^#########',
+        '##############################'
+      ],
+      enemies: [
+        { type: 'bat', x: 10*16, y: 4*16 },
+        { type: 'bat', x: 18*16, y: 4*16 },
+        { type: 'critter', x: 15*16, y: 10*16 }
+      ]
+    }
+  ];
 
- // Stars
- ctx.fillStyle="#fff1c7";
- for(let i=0;i<45;i++){
-  let sx=(i*137+31)%800;
-  let sy=(i*67+13)%190;
-  ctx.fillRect(sx,sy,2,2);
- }
+  // --- Game State ---
+  let state = 'title'; // title, play, dialogue, ending, gameover
+  let endingType = null; // BAD, NORMAL, TRUE
+  let chapterIdx = 0;
+  let savedLyra = false;
+  let portalOpen = false;
+  let bannerText = '', bannerTimer = 0;
 
- // Sun
- ctx.fillStyle="#ffdb91";
- ctx.fillRect(620,75,75,75);
+  const player = {
+    x: 40, y: 140, w: 10, h: 11,
+    vx: 0, vy: 0, facing: 1, aimY: 0,
+    onGround: false, hp: 20, maxHp: 20, inv: 0,
+    unlocked: ['polar'],
+    wpnIdx: 0,
+    xp: { polar: 0, fb: 0, mg: 0 },
+    fireCooldown: 0,
+    scarfX: 40, scarfY: 144
+  };
 
- // Mountains
- ctx.fillStyle="#42436c";
- ctx.beginPath();
- ctx.moveTo(0,300);
- ctx.lineTo(130,125);
- ctx.lineTo(220,230);
- ctx.lineTo(350,95);
- ctx.lineTo(510,280);
- ctx.lineTo(660,130);
- ctx.lineTo(800,280);
- ctx.lineTo(800,390);
- ctx.lineTo(0,390);
- ctx.fill();
+  let mapGrid = [], entities = [], bullets = [], enemyBullets = [], gems = [], particles = [], boss = null, camX = 0;
 
- // Castle
- ctx.fillStyle="#292d4d";
- ctx.fillRect(350,205,105,125);
- ctx.fillRect(335,190,25,140);
- ctx.fillRect(445,185,25,145);
+  // Dialogue state
+  let dlg = null; // { speaker, text, shown, timer, choices, onDone }
 
- ctx.fillStyle="#202640";
- ctx.fillRect(330,175,35,20);
- ctx.fillRect(440,170,35,20);
- ctx.fillRect(375,180,55,25);
+  function currentWeapon() { return player.unlocked[player.wpnIdx] || 'polar'; }
+  function weaponLevel(w) { const x = player.xp[w] || 0; return x >= 24 ? 3 : x >= 10 ? 2 : 1; }
 
- // Castle windows
- ctx.fillStyle="#ffbd75";
- ctx.fillRect(370,235,12,22);
- ctx.fillRect(420,235,12,22);
- ctx.fillRect(395,270,15,35);
+  function showBanner(msg) { bannerText = msg; bannerTimer = 2.4; }
 
- // Forest
- ctx.fillStyle="#273d48";
- for(let i=0;i<800;i+=55){
-  ctx.fillRect(i,300,12,80);
-  ctx.fillRect(i-15,280,42,35);
-  ctx.fillRect(i-8,265,28,20);
- }
+  function startDialogue(speaker, text, choices = null, onDone = null) {
+    dlg = { speaker, text, shown: 0, timer: 0, choices, choiceIdx: 0, onDone };
+    state = 'dialogue';
+  }
 
- // Ruined building
- ctx.fillStyle="#48405a";
- ctx.fillRect(25,275,100,105);
- ctx.fillRect(15,265,40,15);
- ctx.fillRect(95,245,35,20);
+  function loadChapter(idx, customSpawn = null) {
+    chapterIdx = idx;
+    const ch = CHAPTERS[idx];
+    mapGrid = ch.map.map(r => r.split(''));
+    entities = []; bullets = []; enemyBullets = []; gems = []; particles = []; boss = null;
+    portalOpen = false;
 
- ctx.fillStyle="#f3b17d";
- ctx.fillRect(48,305,15,25);
- ctx.fillRect(90,310,13,30);
+    const [sx, sy] = customSpawn || ch.spawn;
+    player.x = sx * TILE; player.y = sy * TILE;
+    player.vx = 0; player.vy = 0; player.inv = 0.6;
 
- // Ground
- ctx.fillStyle="#34533e";
- ctx.fillRect(0,380,800,70);
+    for (let y = 0; y < mapGrid.length; y++) {
+      for (let x = 0; x < mapGrid[y].length; x++) {
+        const t = mapGrid[y][x];
+        if (t === 'C' && ch.chestItem) entities.push({ kind: 'chest', x: x*TILE+4, y: y*TILE+11, item: ch.chestItem, opened: false });
+        if (t === 'H') entities.push({ kind: 'heal', x: x*TILE+4, y: y*TILE+6 });
+        if (t === 'D') entities.push({ kind: 'door', x: x*TILE, y: y*TILE });
+        if (t === 'N') entities.push({ kind: 'npc', x: x*TILE+4, y: y*TILE+6 });
+        if (t === 'L') entities.push({ kind: 'lyra', x: x*TILE+4, y: y*TILE+6 });
+        if (t === 'V') entities.push({ kind: 'vex', x: x*TILE+4, y: y*TILE+6 });
+        if (t === 'P') entities.push({ kind: 'portal', x: x*TILE, y: y*TILE });
+      }
+    }
 
- ctx.fillStyle="#6c9950";
- ctx.fillRect(0,380,800,8);
+    for (const e of ch.enemies) {
+      entities.push({ kind: 'enemy', type: e.type, x: e.x, y: e.y, vx: e.type === 'bat' ? 45 : 30, vy: 0, hp: e.type === 'bat' ? 8 : 10, dir: 1 });
+    }
 
- ctx.fillStyle="#694536";
- ctx.fillRect(0,395,800,55);
+    if (ch.boss) {
+      boss = { ...ch.boss, vx: 0, vy: 0, cd: 1.0, phase: 0, flash: 0 };
+    }
 
- // Dirt details
- ctx.fillStyle="#49332f";
- for(let i=0;i<800;i+=45){
-  ctx.fillRect(i,410+(i%3)*5,15,4);
-  ctx.fillRect(i+20,435,8,4);
- }
+    showBanner(ch.name);
+  }
 
- // Grass
- ctx.fillStyle="#9abd60";
- for(let i=10;i<800;i+=35){
-  ctx.fillRect(i,374,4,8);
-  ctx.fillRect(i+5,377,4,5);
- }
+  function resetGame() {
+    savedLyra = false;
+    endingType = null;
+    player.maxHp = 20;
+    player.hp = 20;
+    player.unlocked = ['polar'];
+    player.wpnIdx = 0;
+    player.xp = { polar: 0, fb: 0, mg: 0 };
+    loadChapter(0);
+    state = 'play';
+    startDialogue('KAEL', 'Where am I... no memories. Find a way out of this cave.');
+  }
 
- // Rocks
- ctx.fillStyle="#aaa0a0";
- ctx.fillRect(170,372,12,8);
- ctx.fillRect(600,373,16,7);
-}
+  // --- Input (Keyboard + Sliding D-Pad) ---
+  const keys = {};
+  const touch = { left: false, right: false, up: false, down: false, jump: false, fire: false };
+  let actJustPressed = false, wpnJustPressed = false;
 
-function drawPlayer(){
-
- ctx.save();
-
- const x=Math.round(player.x);
- const y=Math.round(player.y);
-
- if(player.facing===-1){
-  ctx.translate(x*2+player.w,0);
-  ctx.scale(-1,1);
- }
-
- let walking=Math.abs(player.vx)>0?
- Math.sin(player.walk)*3:0;
-
- // Shadow
- ctx.fillStyle="#25213b";
- ctx.fillRect(x+2,y+48,34,5);
-
- // Legs
- ctx.fillStyle="#252d50";
- ctx.fillRect(x+7,y+35+walking,9,13);
- ctx.fillRect(x+22,y+35-walking,9,13);
-
- // Boots
- ctx.fillStyle="#33251e";
- ctx.fillRect(x+3,y+44+walking,14,6);
- ctx.fillRect(x+21,y+44-walking,14,6);
-
- // Armor
- ctx.fillStyle="#247b9c";
- ctx.fillRect(x+6,y+17,25,21);
-
- ctx.fillStyle="#55c4d9";
- ctx.fillRect(x+10,y+20,17,4);
-
- // Arms
- ctx.fillStyle="#e9ad78";
- ctx.fillRect(x+1,y+20,7,17);
- ctx.fillRect(x+29,y+20,7,17);
-
- // Head
- ctx.fillStyle="#e9ad78";
- ctx.fillRect(x+8,y+3,21,17);
-
- // Hair
- ctx.fillStyle="#302019";
- ctx.fillRect(x+6,y,25,8);
- ctx.fillRect(x+5,y+5,5,8);
-
- // Headband
- ctx.fillStyle="#d94343";
- ctx.fillRect(x+8,y+5,21,3);
-
- // Eye
- ctx.fillStyle="#211b1b";
- ctx.fillRect(x+23,y+10,3,3);
-
- // Sword
- ctx.fillStyle="#dce8f0";
-
- if(player.attacking>0){
-  ctx.save();
-  ctx.translate(x+34,y+30);
-  ctx.rotate(-.9);
-  ctx.fillRect(0,-22,5,30);
-  ctx.fillStyle="#e4ad42";
-  ctx.fillRect(-3,2,11,4);
-  ctx.restore();
- }else{
-  ctx.fillRect(x+34,y+20,4,23);
-  ctx.fillStyle="#e4ad42";
-  ctx.fillRect(x+31,y+38,10,4);
- }
-
- ctx.restore();
-}
-
-function update(){
-
- player.vx=0;
-
- if(keys.left){
-  player.vx=-player.speed;
-  player.facing=-1;
- }
-
- if(keys.right){
-  player.vx=player.speed;
-  player.facing=1;
- }
-
- player.x+=player.vx;
- player.y+=player.vy;
-
- if(player.vx!==0)player.walk+=.2;
-
- player.vy+=.6;
-
- if(player.y+player.h>=380){
-  player.y=380-player.h;
-  player.vy=0;
-  player.jumping=false;
- }
-
- player.x=Math.max(0,Math.min(760,player.x));
-
- if(player.attacking>0)player.attacking--;
-}
-
-function jump(){
- if(!player.jumping){
-  player.vy=-12;
-  player.jumping=true;
- }
-}
-
-function attack(){
- player.attacking=12;
-}
-
-function control(button,key){
-
- const el=document.getElementById(button);
-
- el.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  keys[key]=true;
- });
-
- ["pointerup","pointercancel","pointerleave"]
- .forEach(event=>{
-  el.addEventListener(event,()=>{
-   keys[key]=false;
+  window.addEventListener('keydown', (e) => {
+    ensureAudio();
+    const k = e.key.toLowerCase();
+    if (!keys[k]) {
+      if (k === 'x' || k === 'enter' || k === 'e') actJustPressed = true;
+      if (k === 'q' || k === 'tab') { e.preventDefault(); wpnJustPressed = true; }
+      if (k === '1' && player.unlocked[0]) player.wpnIdx = 0;
+      if (k === '2' && player.unlocked[1]) player.wpnIdx = 1;
+      if (k === '3' && player.unlocked[2]) player.wpnIdx = 2;
+    }
+    keys[k] = true;
+    if (state === 'title' && (k === 'enter' || k === ' ')) resetGame();
   });
- });
-}
+  window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
-control("left","left");
-control("right","right");
+  // Sliding D-Pad
+  const dpad = document.getElementById('dpad');
+  const dBtns = {
+    left: document.getElementById('btn-left'),
+    right: document.getElementById('btn-right'),
+    up: document.getElementById('btn-up'),
+    down: document.getElementById('btn-down')
+  };
+  function updateDpadFromTouches(ev) {
+    touch.left = touch.right = touch.up = touch.down = false;
+    for (let i = 0; i < ev.touches.length; i++) {
+      const t = ev.touches[i];
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      const dir = el && el.dataset && el.dataset.dir;
+      if (dir && touch.hasOwnProperty(dir)) touch[dir] = true;
+    }
+    for (const d in dBtns) dBtns[d].classList.toggle('active', touch[d]);
+  }
+  ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(evt => {
+    dpad.addEventListener(evt, (e) => { e.preventDefault(); ensureAudio(); updateDpadFromTouches(e); }, { passive: false });
+  });
 
-document.getElementById("jump")
-.addEventListener("pointerdown",jump);
+  function bindActionBtn(id, onDown, onUp) {
+    const el = document.getElementById(id);
+    const down = (e) => { e.preventDefault(); ensureAudio(); el.classList.add('active'); onDown(); };
+    const up = (e) => { e.preventDefault(); el.classList.remove('active'); if (onUp) onUp(); };
+    el.addEventListener('touchstart', down, { passive: false });
+    el.addEventListener('touchend', up, { passive: false });
+    el.addEventListener('touchcancel', up, { passive: false });
+    el.addEventListener('mousedown', down);
+    window.addEventListener('mouseup', up);
+  }
+  bindActionBtn('btn-jump', () => { touch.jump = true; if (state === 'title') resetGame(); }, () => { touch.jump = false; });
+  bindActionBtn('btn-fire', () => { touch.fire = true; }, () => { touch.fire = false; });
+  bindActionBtn('btn-wpn',  () => { wpnJustPressed = true; });
+  bindActionBtn('btn-act',  () => { actJustPressed = true; });
 
-document.getElementById("attack")
-.addEventListener("pointerdown",attack);
+  document.getElementById('btn-mute').onclick = () => {
+    muted = !muted;
+    document.getElementById('btn-mute').textContent = muted ? 'SFX: OFF' : 'SFX: ON';
+  };
+  document.getElementById('btn-restart').onclick = () => { ensureAudio(); resetGame(); };
 
-document.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft")keys.left=true;
- if(e.key==="ArrowRight")keys.right=true;
- if(e.key===" "||e.key==="ArrowUp")jump();
- if(e.key==="x")attack();
-});
+  // --- Collision Helpers ---
+  function isSolid(tx, ty) {
+    if (ty < 0 || ty >= mapGrid.length || tx < 0 || tx >= mapGrid[0].length) return true;
+    return mapGrid[ty][tx] === '#';
+  }
+  function rectHitsSolid(x, y, w, h) {
+    const x0 = Math.floor(x / TILE), x1 = Math.floor((x + w - 0.01) / TILE);
+    const y0 = Math.floor(y / TILE), y1 = Math.floor((y + h - 0.01) / TILE);
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (isSolid(tx, ty)) return true;
+    return false;
+  }
+  function overlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
 
-document.addEventListener("keyup",e=>{
- if(e.key==="ArrowLeft")keys.left=false;
- if(e.key==="ArrowRight")keys.right=false;
-});
+  function spawnParticles(x, y, color, count = 6) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 30 + Math.random() * 70;
+      particles.push({ x, y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd - 25, life: 0.35 + Math.random()*0.25, color });
+    }
+  }
 
-function loop(){
- update();
- drawWorld();
- drawPlayer();
- requestAnimationFrame(loop);
-}
+  function damagePlayer(dmg) {
+    if (player.inv > 0 || state !== 'play') return;
+    player.hp -= dmg;
+    player.inv = 1.0;
+    sfx.hurt();
+    spawnParticles(player.x + 5, player.y + 5, '#ff4d6d', 8);
+    const w = currentWeapon();
+    player.xp[w] = Math.max(0, (player.xp[w] || 0) - 6);
+    if (player.hp <= 0) { player.hp = 0; state = 'gameover'; }
+  }
 
-loop();
+  function triggerEnding(type) {
+    endingType = type;
+    state = 'ending';
+    sfx.pickup();
+  }
+
+  function interact() {
+    if (state === 'dialogue') {
+      if (dlg.shown < dlg.text.length) {
+        dlg.shown = dlg.text.length;
+        return;
+      }
+      if (dlg.choices) {
+        const pick = dlg.choices[dlg.choiceIdx];
+        const cb = dlg.onDone;
+        dlg = null; state = 'play';
+        if (cb) cb(pick);
+        return;
+      }
+      const cb = dlg.onDone;
+      dlg = null; state = 'play';
+      if (cb) cb();
+      return;
+    }
+
+    if (state !== 'play') return;
+    const pBox = { x: player.x - 10, y: player.y - 8, w: player.w + 20, h: player.h + 16 };
+
+    for (const ent of entities) {
+      const eBox = { x: ent.x - 4, y: ent.y - 4, w: 20, h: 20 };
+      if (!overlap(pBox, eBox)) continue;
+
+      if (ent.kind === 'chest' && !ent.opened) {
+        ent.opened = true;
+        if (!player.unlocked.includes(ent.item)) player.unlocked.push(ent.item);
+        player.wpnIdx = player.unlocked.indexOf(ent.item);
+        sfx.pickup();
+        showBanner('GOT ' + WEAPONS[ent.item].name + '!');
+        startDialogue('CHEST', 'Found ' + WEAPONS[ent.item].name + '! Use WPN / Q / 1-3 to swap.');
+        return;
+      }
+      if (ent.kind === 'heal') {
+        player.hp = player.maxHp;
+        sfx.pickup();
+        showBanner('HP FULL');
+        return;
+      }
+      if (ent.kind === 'npc') {
+        startDialogue('ELDER', 'The floating island is destabilizing! Watch out for Lyra in the Sand Zone.');
+        return;
+      }
+      if (ent.kind === 'lyra' && !ent.done) {
+        startDialogue('LYRA', 'Kael... my core is cracked. Will you help me survive?', ['YES', 'NO'], (ans) => {
+          ent.done = true;
+          if (ans === 'YES') {
+            savedLyra = true;
+            player.maxHp += 6; player.hp = player.maxHp;
+            showBanner('ALLY: LYRA SAVED (+HP)');
+            startDialogue('LYRA', 'Thank you. I will stay with you to the end.');
+          } else {
+            startDialogue('LYRA', 'I understand... good luck.');
+          }
+        });
+        return;
+      }
+      if (ent.kind === 'vex') {
+        startDialogue('VEX', 'The island is doomed! Take the pod and escape with me right now.', ['YES', 'NO'], (ans) => {
+          if (ans === 'YES') {
+            triggerEnding('BAD');
+          } else {
+            startDialogue('VEX', 'Fool. Then face the Core alone.');
+          }
+        });
+        return;
+      }
+      if (ent.kind === 'door') {
+        loadChapter(chapterIdx + 1);
+        return;
+      }
+      if (ent.kind === 'portal' && portalOpen) {
+        loadChapter(3);
+        return;
+      }
+    }
+  }
+
+  // --- Update ---
+  function update(dt) {
+    if (bannerTimer > 0) bannerTimer -= dt;
+
+    if (state === 'dialogue') {
+      if (dlg) {
+        dlg.timer += dt;
+        if (dlg.timer > 0.025 && dlg.shown < dlg.text.length) {
+          dlg.timer = 0; dlg.shown++;
+          if (dlg.shown % 3 === 0) sfx.talk();
+        }
+        if (dlg.choices) {
+          if (keys['arrowup'] || keys['w'] || touch.up) dlg.choiceIdx = 0;
+          if (keys['arrowdown'] || keys['s'] || touch.down) dlg.choiceIdx = 1;
+        }
+      }
+      if (actJustPressed) { actJustPressed = false; interact(); }
+      wpnJustPressed = false;
+      return;
+    }
+
+    if (state !== 'play') {
+      if (actJustPressed) { actJustPressed = false; resetGame(); }
+      return;
+    }
+
+    if (wpnJustPressed) {
+      wpnJustPressed = false;
+      if (player.unlocked.length > 1) {
+        player.wpnIdx = (player.wpnIdx + 1) % player.unlocked.length;
+        showBanner(WEAPONS[currentWeapon()].name);
+      }
+    }
+    if (actJustPressed) { actJustPressed = false; interact(); }
+
+    // Movement
+    const left = keys['arrowleft'] || keys['a'] || touch.left;
+    const right = keys['arrowright'] || keys['d'] || touch.right;
+    const up = keys['arrowup'] || keys['w'] || touch.up;
+    const down = keys['arrowdown'] || keys['s'] || touch.down;
+    const jump = keys['z'] || keys[' '] || touch.jump;
+    const fire = keys['x'] || touch.fire;
+
+    player.aimY = up ? -1 : (down && !player.onGround ? 1 : 0);
+    const moveDir = (right ? 1 : 0) - (left ? 1 : 0);
+    if (moveDir !== 0) player.facing = moveDir;
+
+    const targetVx = moveDir * 125;
+    player.vx += (targetVx - player.vx) * Math.min(1, dt * 16);
+
+    if (jump && player.onGround) {
+      player.vy = -255;
+      player.onGround = false;
+      sfx.jump();
+    }
+
+    player.vy = Math.min(360, player.vy + 640 * dt);
+    if (player.inv > 0) player.inv -= dt;
+    if (player.fireCooldown > 0) player.fireCooldown -= dt;
+
+    // X collision
+    player.x += player.vx * dt;
+    if (rectHitsSolid(player.x, player.y, player.w, player.h)) {
+      player.x -= player.vx * dt;
+      player.vx = 0;
+    }
+
+    // Y collision
+    player.y += player.vy * dt;
+    player.onGround = false;
+    if (rectHitsSolid(player.x, player.y, player.w, player.h)) {
+      if (player.vy > 0) { player.y = Math.floor((player.y + player.h) / TILE) * TILE - player.h; player.onGround = true; }
+      else { player.y = Math.floor(player.y / TILE + 1) * TILE; }
+      player.vy = 0;
+    }
+
+    // Scarf lag
+    player.scarfX += (player.x - player.facing * 5 - player.scarfX) * Math.min(1, dt * 12);
+    player.scarfY += (player.y + 3 - player.scarfY) * Math.min(1, dt * 12);
+
+    // Mines
+    const ftx = Math.floor((player.x + player.w / 2) / TILE);
+    const fty = Math.floor((player.y + player.h + 1) / TILE);
+    if (mapGrid[fty] && mapGrid[fty][ftx] === '^') damagePlayer(4);
+
+    // Firing
+    if (fire && player.fireCooldown <= 0) {
+      const wKey = currentWeapon();
+      const wCfg = WEAPONS[wKey];
+      const lv = weaponLevel(wKey);
+      player.fireCooldown = wCfg.rate;
+      sfx.shoot(wKey);
+
+      let bvx = player.facing * wCfg.speed;
+      let bvy = player.aimY * wCfg.speed;
+      if (bvx !== 0 && bvy !== 0) { bvx *= 0.75; bvy *= 0.75; }
+      if (wKey === 'mg') {
+        bvy += (Math.random() - 0.5) * 45;
+        player.vx -= player.facing * 18;
+      }
+      bullets.push({
+        kind: wKey, lv,
+        x: player.x + player.w / 2, y: player.y + 5,
+        vx: bvx, vy: bvy,
+        dmg: wCfg.dmg[lv - 1],
+        life: 1.1, bounces: 3
+      });
+    }
+
+    // Bullets
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      b.life -= dt;
+      if (b.kind === 'fb') b.vy += 420 * dt;
+      b.x += b.vx * dt;
+      if (rectHitsSolid(b.x - 2, b.y - 2, 4, 4)) {
+        if (b.kind === 'fb' && b.bounces > 0) { b.vx *= -0.8; b.bounces--; }
+        else { bullets.splice(i, 1); continue; }
+      }
+      b.y += b.vy * dt;
+      if (rectHitsSolid(b.x - 2, b.y - 2, 4, 4)) {
+        if (b.kind === 'fb' && b.bounces > 0) { b.vy = -150; b.bounces--; }
+        else { bullets.splice(i, 1); continue; }
+      }
+      if (b.life <= 0) { bullets.splice(i, 1); continue; }
+
+      // Hit enemies
+      let hit = false;
+      for (let j = entities.length - 1; j >= 0; j--) {
+        const e = entities[j];
+        if (e.kind !== 'enemy') continue;
+        if (overlap({ x: b.x - 3, y: b.y - 3, w: 6, h: 6 }, { x: e.x, y: e.y, w: 12, h: 10 })) {
+          e.hp -= b.dmg; hit = true; sfx.hit();
+          spawnParticles(b.x, b.y, WEAPONS[b.kind].color, 4);
+          if (e.hp <= 0) {
+            for (let g = 0; g < 3; g++) gems.push({ x: e.x + 4, y: e.y + 4, vx: (Math.random()-0.5)*70, vy: -90, val: 4 });
+            entities.splice(j, 1);
+          }
+          break;
+        }
+      }
+      // Hit boss
+      if (!hit && boss) {
+        const bBox = { x: boss.x, y: boss.y, w: 28, h: 28 };
+        if (overlap({ x: b.x - 3, y: b.y - 3, w: 6, h: 6 }, bBox)) {
+          boss.hp -= b.dmg; boss.flash = 0.08; hit = true; sfx.hit();
+          spawnParticles(b.x, b.y, '#ffd166', 4);
+          if (boss.hp <= 0) {
+            const wasTrue = boss.isTrue;
+            boss = null;
+            spawnParticles(player.x + 60, player.y, '#ffd166', 24);
+            if (wasTrue) {
+              triggerEnding('TRUE');
+            } else if (savedLyra) {
+              portalOpen = true;
+              showBanner('BLOOD SANCTUM PORTAL OPENED!');
+              startDialogue('LYRA', 'The dark portal opened! Step into the Blood Sanctum.');
+            } else {
+              triggerEnding('NORMAL');
+            }
+          }
+        }
+      }
+      if (hit && b.kind !== 'fb') bullets.splice(i, 1);
+    }
+
+    // Enemies
+    for (const e of entities) {
+      if (e.kind !== 'enemy') continue;
+      e.x += e.vx * dt;
+      if (rectHitsSolid(e.x, e.y, 12, 10)) { e.vx *= -1; e.x += e.vx * dt * 2; }
+      if (e.type === 'bat') e.y += Math.sin(performance.now() * 0.005 + e.x) * 20 * dt;
+      if (overlap(player, { x: e.x, y: e.y, w: 12, h: 10 })) damagePlayer(2);
+    }
+
+    // Boss AI
+    if (boss) {
+      if (boss.flash > 0) boss.flash -= dt;
+      boss.y = 88 + Math.sin(performance.now() * 0.0025) * 28;
+      boss.cd -= dt;
+      if (boss.cd <= 0) {
+        boss.cd = boss.isTrue ? 0.85 : 1.25;
+        const shots = boss.isTrue ? 3 : 1;
+        for (let s = 0; s < shots; s++) {
+          const ang = Math.atan2(player.y - boss.y, player.x - boss.x) + (s - (shots-1)/2) * 0.25;
+          enemyBullets.push({ x: boss.x + 8, y: boss.y + 12, vx: Math.cos(ang)*120, vy: Math.sin(ang)*120, life: 3 });
+        }
+      }
+    }
+
+    // Enemy bullets
+    for (let i = enemyBullets.length - 1; i >= 0; i--) {
+      const eb = enemyBullets[i];
+      eb.x += eb.vx * dt; eb.y += eb.vy * dt; eb.life -= dt;
+      if (eb.life <= 0) { enemyBullets.splice(i, 1); continue; }
+      if (overlap(player, { x: eb.x - 3, y: eb.y - 3, w: 6, h: 6 })) {
+        damagePlayer(3); enemyBullets.splice(i, 1);
+      }
+    }
+
+    // Gems
+    for (let i = gems.length - 1; i >= 0; i--) {
+      const g = gems[i];
+      g.vy += 260 * dt; g.x += g.vx * dt; g.y += g.vy * dt;
+      if (rectHitsSolid(g.x, g.y, 5, 5)) { g.y -= g.vy * dt; g.vy = -g.vy * 0.4; g.vx *= 0.8; }
+      if (overlap(player, { x: g.x - 2, y: g.y - 2, w: 8, h: 8 })) {
+        const w = currentWeapon();
+        player.xp[w] = Math.min(40, (player.xp[w] || 0) + g.val);
+        sfx.pickup();
+        gems.splice(i, 1);
+      }
+    }
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 220 * dt; p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    // Camera
+    const mapW = mapGrid[0].length * TILE;
+    const targetCam = Math.max(0, Math.min(mapW - W, player.x - W * 0.4));
+    camX += (targetCam - camX) * Math.min(1, dt * 8);
+  }
+
+  // --- Render ---
+  function draw() {
+    const ch = CHAPTERS[chapterIdx] || CHAPTERS[0];
+    ctx.fillStyle = ch.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    if (state === 'title') {
+      ctx.fillStyle = '#5ce1e6';
+      ctx.font = 'bold 28px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('CAVE ECHO', W / 2, 92);
+      ctx.fillStyle = '#ffd166';
+      ctx.font = '13px "Courier New", monospace';
+      ctx.fillText('PIXEL ACTION PLATFORMER — 3 ENDINGS', W / 2, 120);
+      ctx.fillStyle = '#e8eef7';
+      ctx.fillText('PRESS ENTER / SPACE OR TAP JUMP TO START', W / 2, 165);
+      ctx.textAlign = 'left';
+      return;
+    }
+
+    ctx.save();
+    ctx.translate(-Math.floor(camX), 0);
+
+    // Tiles
+    for (let y = 0; y < mapGrid.length; y++) {
+      for (let x = 0; x < mapGrid[y].length; x++) {
+        const t = mapGrid[y][x];
+        if (t === '#') {
+          ctx.fillStyle = ch.wall; ctx.fillRect(x*TILE, y*TILE, TILE, TILE);
+          ctx.fillStyle = ch.brick; ctx.fillRect(x*TILE+2, y*TILE+2, TILE-4, TILE-4);
+        } else if (t === '^') {
+          ctx.drawImage(SPR.mine, x*TILE+5, y*TILE+10);
+        }
+      }
+    }
+
+    // Entities
+    for (const e of entities) {
+      if (e.kind === 'chest') ctx.drawImage(SPR.chest, e.x, e.y);
+      else if (e.kind === 'heal') ctx.drawImage(SPR.heal, e.x, e.y);
+      else if (e.kind === 'npc') ctx.drawImage(SPR.npc, e.x, e.y);
+      else if (e.kind === 'lyra' && !e.done) ctx.drawImage(SPR.lyra, e.x, e.y);
+      else if (e.kind === 'vex') ctx.drawImage(SPR.vex, e.x, e.y);
+      else if (e.kind === 'door') { ctx.fillStyle = '#4ea8de'; ctx.fillRect(e.x+2, e.y-16, 12, 32); }
+      else if (e.kind === 'portal') {
+        ctx.fillStyle = portalOpen ? '#ff2a55' : '#2a121b';
+        ctx.fillRect(e.x, e.y-20, 20, 36);
+      } else if (e.kind === 'enemy') {
+        ctx.drawImage(e.type === 'bat' ? SPR.bat : SPR.critter, e.x, e.y);
+      }
+    }
+
+    // Boss
+    if (boss) {
+      ctx.fillStyle = boss.flash > 0 ? '#ffffff' : (boss.isTrue ? '#b5179e' : '#e63946');
+      ctx.fillRect(boss.x, boss.y, 28, 28);
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(boss.x + 6, boss.y + 8, 5, 5);
+      ctx.fillRect(boss.x + 17, boss.y + 8, 5, 5);
+    }
+
+    // Scarf & Hero
+    if (!(player.inv > 0 && Math.floor(player.inv * 20) % 2 === 0)) {
+      ctx.fillStyle = '#e63946';
+      ctx.fillRect(player.scarfX, player.scarfY, 6, 3);
+      ctx.save();
+      if (player.facing < 0) {
+        ctx.translate(player.x + player.w, player.y);
+        ctx.scale(-1, 1);
+        ctx.drawImage(SPR.hero, 0, 0);
+      } else {
+        ctx.drawImage(SPR.hero, player.x, player.y);
+      }
+      ctx.restore();
+    }
+
+    // Bullets & Gems & Particles
+    for (const b of bullets) {
+      ctx.fillStyle = WEAPONS[b.kind].color;
+      ctx.fillRect(b.x - 3, b.y - 2, 6, 4);
+    }
+    for (const eb of enemyBullets) {
+      ctx.fillStyle = '#ff4d6d';
+      ctx.fillRect(eb.x - 3, eb.y - 3, 6, 6);
+    }
+    for (const g of gems) {
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(g.x, g.y, 4, 4);
+    }
+    for (const p of particles) {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, 3, 3);
+    }
+
+    ctx.restore();
+
+    // HUD
+    ctx.fillStyle = 'rgba(10,14,22,0.75)';
+    ctx.fillRect(6, 6, 220, 38);
+    ctx.fillStyle = '#e8eef7';
+    ctx.font = 'bold 10px "Courier New", monospace';
+    ctx.fillText(`${ch.name}  HP:${player.hp}/${player.maxHp}`, 12, 19);
+    const wKey = currentWeapon();
+    ctx.fillStyle = WEAPONS[wKey].color;
+    ctx.fillText(`${WEAPONS[wKey].name} LV${weaponLevel(wKey)}`, 12, 33);
+    if (savedLyra) {
+      ctx.fillStyle = '#49c58d';
+      ctx.fillText('ALLY: LYRA', 155, 33);
+    }
+
+    if (boss) {
+      ctx.fillStyle = '#222'; ctx.fillRect(140, 10, 200, 8);
+      ctx.fillStyle = '#e63946'; ctx.fillRect(140, 10, 200 * Math.max(0, boss.hp / boss.maxHp), 8);
+    }
+
+    if (bannerTimer > 0) {
+      ctx.fillStyle = 'rgba(10,14,22,0.85)';
+      ctx.fillRect(W/2 - 105, 48, 210, 22);
+      ctx.fillStyle = '#ffd166';
+      ctx.textAlign = 'center';
+      ctx.fillText(bannerText, W/2, 63);
+      ctx.textAlign = 'left';
+    }
+
+    // Dialogue Box
+    if (state === 'dialogue' && dlg) {
+      ctx.fillStyle = 'rgba(12, 17, 28, 0.94)';
+      ctx.fillRect(18, H - 82, W - 36, 68);
+      ctx.strokeStyle = '#6ea8fe';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(18, H - 82, W - 36, 68);
+      ctx.fillStyle = '#ffd166';
+      ctx.font = 'bold 11px "Courier New", monospace';
+      ctx.fillText(dlg.speaker, 28, H - 64);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(dlg.text.slice(0, dlg.shown), 28, H - 44);
+      if (dlg.choices && dlg.shown >= dlg.text.length) {
+        dlg.choices.forEach((c, idx) => {
+          ctx.fillStyle = idx === dlg.choiceIdx ? '#49c58d' : '#a0b3c6';
+          ctx.fillText((idx === dlg.choiceIdx ? '> ' : '  ') + c, 28 + idx * 70, H - 22);
+        });
+      }
+    }
+
+    // Endings / Game Over
+    if (state === 'ending' || state === 'gameover') {
+      ctx.fillStyle = 'rgba(6, 8, 14, 0.88)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center';
+      if (state === 'gameover') {
+        ctx.fillStyle = '#e63946'; ctx.font = 'bold 24px "Courier New", monospace';
+        ctx.fillText('GAME OVER', W/2, 115);
+      } else {
+        const title = endingType === 'BAD' ? 'BAD ENDING' : endingType === 'NORMAL' ? 'NORMAL ENDING' : 'TRUE ENDING';
+        const sub = endingType === 'BAD' ? 'Escaped the pod while the island crumbled.'
+                  : endingType === 'NORMAL' ? 'Core defeated, but Lyra was left behind.'
+                  : 'Dawn over the island with Lyra by your side.';
+        ctx.fillStyle = endingType === 'TRUE' ? '#ffd166' : '#5ce1e6';
+        ctx.font = 'bold 24px "Courier New", monospace';
+        ctx.fillText(title, W/2, 105);
+        ctx.fillStyle = '#e8eef7'; ctx.font = '12px "Courier New", monospace';
+        ctx.fillText(sub, W/2, 135);
+      }
+      ctx.fillStyle = '#49c58d';
+      ctx.fillText('PRESS ACT / ENTER TO RESTART', W/2, 175);
+      ctx.textAlign = 'left';
+    }
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
 </script>
-
 </body>
 </html>
